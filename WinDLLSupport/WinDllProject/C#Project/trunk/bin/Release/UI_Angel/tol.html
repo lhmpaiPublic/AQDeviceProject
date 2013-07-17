@@ -1,0 +1,148 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C/DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title></title>
+<meta http-equiv="Content-Type" content="text/html; charset=euc-kr" />
+<link href="css/main.css" rel="stylesheet">
+<script type="text/javascript" src="js/jquery.js"></script>
+<script type="text/javascript" src="js/jquery-ui-1.10.1.custom.js"></script>
+<script> 
+
+sDate=new Date(); 
+function progressTime(){ 
+sDate.setSeconds(sDate.getSeconds() + 1); 
+setTimeout("progressTime()",1000); 
+Y=sDate.getFullYear(); 
+M=sDate.getMonth() + 1; 
+D=sDate.getDate(); 
+h=sDate.getHours(); 
+m=sDate.getMinutes(); 
+s=sDate.getSeconds();
+
+M = M.toString();
+if(M.length <2)
+{
+ M='0'+M;
+}
+D = D.toString();
+if(D.length <2)
+{
+ D='0'+D;
+}
+h = h.toString();
+if(h.length <2)
+{
+ h='0'+h;
+}
+m = m.toString();
+if(m.length <2)
+{
+ m='0'+m;
+}
+s = s.toString();
+if(s.length <2)
+{
+ s='0'+s;
+}
+
+sDateStr=Y + "년 " + M + "월 " + D + "일 <br> " + h + " : " + m + " : " + s; 
+//출력문자열 . 임으로 정했습니다. 원하시는대로 바꾸시면 되겠죠 
+//오전오후 형태로 바꾸는 것 
+
+timeDiv.innerHTML="<br><center><font style='color:white;font-size:35px;font-weight:bold;font-family:arial'>"+Y + "년 " + M + "월 " + D + "일 <br> </font><font style='color:white;font-size:65px;font-weight:bold;font-family:arial'>" + h + " : " + m + " : " + s+"</font></center><br>"; 
+} 
+
+function home()
+{
+	location.href='dona.html';
+}
+</script> 
+
+<script type="text/javascript">
+	var httpRequest = null;
+
+	function getXMLHttpRequest() {
+        if (window.ActiveXObject) {
+            try {
+                return new ActiveXObject("Msxml2.XMLHTTP");
+            } catch(e) {
+                try {
+                    return new ActiveXObject("Microsoft.XMLHTTP");
+                } catch(e1) { 
+                    return null; 
+                }
+            }
+        } else if (window.XMLHttpRequest) {
+            return new XMLHttpRequest();
+        } else {
+            return null;
+        }
+    }
+
+    /*  get방식을 이용한 요청 및 콜백 함수 지정 메소드 완성하기
+        server단 요청 및 응답 처리 파일     
+    */
+    function sendRequest(url, params, callback, method) {
+        httpRequest = getXMLHttpRequest();
+        var httpMethod = method ;
+        if (httpMethod != 'GET' && httpMethod != 'POST') {
+            httpMethod = 'GET';
+        }
+        var httpParams = (params == null || params == '') ? null : params;
+        var httpUrl = url;
+        if (httpMethod == 'GET' && httpParams != null) {
+            httpUrl = httpUrl + "?" + httpParams;
+        }
+        httpRequest.open(httpMethod, httpUrl, true);
+        httpRequest.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        httpRequest.onreadystatechange = callback;
+        httpRequest.send(httpMethod == 'POST' ? httpParams : null);
+    }
+
+	function requestDonaItem(){
+        sendRequest( "http://aqtouch.com/did/dona_item.php", "", getDataDonaItem, "GET"  );
+	}
+    
+	function getDataDonaItem(){
+		if(httpRequest.readyState == 4){   //서버 데이터 처리가 완료된경우 4
+            if(httpRequest.status == 200){ //정상적으로 처리되었을경우 200
+                var message = httpRequest.responseText;
+				message = decodeURIComponent(message);
+				$("#ajax_data").append("<span>"+message+"</span>"); 
+			}
+        }
+	}
+
+	requestDonaItem();
+</script>
+
+</head> 
+<body leftmargin=0 topmargin=0 scroll=no onload="progressTime()">
+
+<div id="gibu_container" class="gibu_container">
+
+<div id="gibu_contents" class="gibu_contents">
+
+<table cellpadding=0 cellspacing=0>
+<tr>
+<td>
+<img src='images/page3_title.png'>
+</td>
+<td width="470px">
+</td>
+<td>
+<img src='images/bt_home.png' onclick='home();'>
+</td>
+</tr>
+</table>
+
+<div id="timeDiv" width = "1080px" height="130px">
+</div> 
+
+<div id="ajax_data" class="ajax_data">
+</div>
+
+</div>
+</div>
+</body>
+</html>

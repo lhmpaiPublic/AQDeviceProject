@@ -1,0 +1,59 @@
+<!DOCTYPE html PUBLIC "-//W3C/DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title></title>
+<link rel="stylesheet" href="css/main.css" />
+</head>
+<script language="javascript"> 
+function home()
+{
+	location.href='tol.html';
+}
+function movie(id)
+{
+	location.href='dona_view.html?id='+id;
+}
+</script> 
+<body leftmargin=0 topmargin=0 scroll=no>
+
+<div id="gibu_container" class="gibu_container">
+
+<div id="gibu_contents" class="gibu_contents">
+<div id="gibu_left" class="gibu_left"><img src='images/page1_left.png'></div>
+<div id="gibu_center" class="gibu_center">
+	<table cellpadding="5">
+	<tr>
+	<td>
+	<img style="margin:0px 0px 0px 0px;" src='images/page1_img1_kt.png' onclick='movie(1);'>
+	</td>
+	<td>
+	<img style="margin:0px 0px 0px 0px;" src='images/page1_img0.png'>
+	</td>
+	</tr>
+	<tr>
+	<td>
+	<img style="margin:0px 0px 0px 0px;" src='images/page1_img0.png'>
+	</td>
+	<td>
+	<img style="margin:0px 0px 0px 0px;" src='images/page1_img0.png'>
+	</td>
+	</tr>
+	</table>
+</div>
+<div id="gibu_right" class="gibu_right"><img src='images/page1_right.png'></div>
+</div>
+
+<div id="paging" class="paging">
+<div id="padding_top_10" class="padding_top_10"></div>
+<img src="images/page1_list_left.png" align="absmiddle">&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;<img src="images/page1_list_right.png" align="absmiddle">
+</div>
+
+<div>
+<img src='images/page1_bottom1.png'><img src='images/page1_bottom2.png' onclick='home();'>
+</div>
+
+
+</div>
+
+</body>
+</html>

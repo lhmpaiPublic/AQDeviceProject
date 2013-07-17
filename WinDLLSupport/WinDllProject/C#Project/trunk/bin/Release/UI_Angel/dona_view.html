@@ -1,0 +1,187 @@
+<!DOCTYPE html PUBLIC "-//W3C/DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title></title>
+<meta http-equiv="Content-Type" content="text/html; charset=euc-kr" />
+<meta name=vs_defaultClientScript content="JavaScript">
+<meta name=vs_targetSchema content="http://schemas.microsoft.com/intellisense/ie5">
+<meta http-equiv="Page-exit" content="BlendTrans(Duration=0.5)">     
+<meta http-equiv="Page-Enter" content="BlendTrans(Duration=0.5)">
+
+<link href="css/main.css" rel="stylesheet">
+
+<script type="text/javascript">  
+
+	var tag_id = '1405243b-1d79-4d38-9cc7-cc2e42e89435';
+	var cate_id = "";
+
+	if(location.search) { // 주소중 파라미터가 있으면,
+		var str0 = location.search.split("&")[0]; // 1번째
+		//var str1 = location.search.split("&")[1]; // 2번째
+		var str2 = str0.split("=")[1]; // 1번째
+		//var str3 = str1.split("=")[1]; // 2번째
+		
+		cate_id = str2;
+
+		//alert("첫번째:"+cate_id);
+	}
+</script>
+
+<script language="javascript"> 
+<!--
+	/** 
+	 * 기본생성자 
+	 * @param obj:Player 객체 
+	 */ 
+	function WindowMediaPlayer(obj,url,autostart) 
+	{ 
+		this.player = obj; 
+		this.player.url = url; 
+		this.player.settings.autoStart = autostart; 
+		this.player.settings.rate = 1; 
+
+		if (autostart) player_play(); 
+	}
+
+	/** 
+	 * 미디어를 재생한다. 
+	 * @param mldom:mldom 객체 
+	 * @param autostart:자동 시작 여부 
+	 */ 
+	function player_play() 
+	{ 
+		if (this.player.url == '') return; 
+		this.player.controls.play(); 
+	}
+
+	/** 
+	 * 미디어를 정지한다. 
+	 */ 
+	function player_stop() 
+	{ 
+		if (this.player.url == '') return; 
+		this.player.controls.stop(); 
+	}
+
+	/** 
+	 * 미디어를 일시정지한다. 
+	 */ 
+	function player_pause() 
+	{ 
+		if (this.player.url == '') return; 
+		this.player.controls.pause(); 
+	}
+
+	/** 
+	 * 미디어의 위치를 처음으로 옮긴다. 
+	 */ 
+	function player_setPosStart() 
+	{ 
+		this.player.controls.currentPosition = 0; 
+	}
+
+	/** 
+	 * 미디어의 위치를 마지막으로 옮긴다. 
+	 */ 
+	function player_setPosEnd() 
+	{ 
+		if (this.player.url == '') return; 
+		this.player.controls.currentPosition = this.player.currentMedia.duration; 
+	}
+
+	function checkFinPlay()
+    {
+        if(Player.playState == 1 ) 
+        {
+            //alert("플레이가 완료된 것을 확인하는 코드를 삽입");
+			//rand();
+			menu('1');
+        }
+    }
+
+	function menu(id)
+	{
+		// 플래이어 세팅 
+		//WindowMediaPlayer(Player,"mov/cj0"+id+".wmv",true); 
+		WindowMediaPlayer(Player,"mov/korea_kt.wmv",true); 
+
+		// 외부함수호출
+		window.external.SetMultiTid(tag_id);
+
+		setInterval("checkFinPlay()", 5000); 
+	}
+
+	function home()
+	{
+		pollStop();
+
+		location.href='dona.html';
+	}
+
+	function pollStop() {
+		window.external.pollStop();
+	}
+//--> 
+</script> 
+
+
+
+</head>
+ 
+<body leftmargin=0 topmargin=0 scroll=no onload="menu('1');">
+
+<div id="gibu_container" class="gibu_container">
+
+<div id="gibu_contents" class="gibu_contents">
+
+<table height="100px" cellpadding=0 cellspacing=0>
+<tr>
+<td>
+<img src='images/page2_title.png'>
+</td>
+<td width="470px">
+</td>
+<td>
+<img src='images/bt_home.png' onclick='home();'>
+</td>
+</tr>
+</table>
+
+<div id="padding_top_10" class="padding_top_10"></div>
+
+<div>
+<table>
+<tr>
+<td>
+<img src='images/page2_left.png'>
+</td>
+<td>
+<!-- 플레이어 -->
+<div id ="movie_player" class="movie_player">
+	<OBJECT id='Player' name='Player' classid="CLSID:6BF52A52-394A-11d3-B153-00C04F79FAA6" type="application/x-oleobject" width="920" height="575" bgcolor='#000000'>
+		<param name="uimode" value="none"/> <!-- none, mini, full, invisible -->
+		<param name="url" value="" /> 
+		<param name="autostart" value="1"/>
+		<param name="enablecontextmenu" value="0"/> 
+		<param name="WindowlessVideo" value="1">
+	</OBJECT> 
+</div>
+</td>
+<td>
+<img src='images/page2_right.png'>
+</td>
+</tr>
+</table>
+</div>
+
+<div id="padding_top_80" class="padding_top_80"></div>
+
+<div style="z-index:2;">
+<img style="margin:0px 0px 0px 0px;" src='images/page2_bottom1.png'><img style="margin:0px 0px 0px 0px;" src='images/page2_bottom2.png'>
+</div>
+<div style="display:block; position:absolute; top: 896px; left :56px; z-index:1"><img style="margin:0px 0px 0px 0px;" src='images/qr.png' width = "98px" height="98px"></div>
+
+</div>
+</div>
+</body>
+</html>   

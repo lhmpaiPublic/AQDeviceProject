@@ -1,0 +1,2 @@
+1,#$,URLBASE$http://aqtouch.com/redirect.html?tid=
+2,#$,URLBASE$http://aqtouch.com/redirect.html?tid=

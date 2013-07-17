@@ -1,0 +1,3 @@
+8de4607b-2d8b-4601-9daa-c86e5d76344f,#$,URLBASE$http://aqtouch.com/redirect.html?tid=
+922957b7-785c-45c0-8255-8bce4a8d6108,#$,URLBASE$http://aqtouch.com/redirect.html?tid=
+1c419a06-bda7-49d1-b5cf-adf93b237406,#$,URLBASE$http://aqtouch.com/redirect.html?tid=

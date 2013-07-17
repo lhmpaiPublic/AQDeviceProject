@@ -1,0 +1,11 @@
+dllwidth,0,660,1074,1010,5
+winname,AQNFCMain
+datelicensefile,lic.dat
+nfcsdk,AQdeviceDll_Logfile.dll
+uieventfile,UIRoot_Event.txt
+tagdatafile,UIRoot_TagData.txt
+taggingevetfile,UIRoot_TaggingEvent.txt
+htmlclass,UI_Angel
+agentname,AQ Agent
+firmname,FirmwareFile
+atommsg,1
