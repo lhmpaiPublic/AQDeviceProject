@@ -1,0 +1,7 @@
+0,826
+backgrand.png
+Itembtn_03.png,Itembtn_03.png,Itembtn_03.png
+151,152,153,154
+Itembtn_03.png,Itembtn_03.png,Itembtn_03.png
+155,156,157,158
+0,90

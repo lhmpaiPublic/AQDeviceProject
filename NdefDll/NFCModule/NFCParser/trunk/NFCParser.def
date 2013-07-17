@@ -1,0 +1,17 @@
+; NFCParser.def : Declares the module parameters for the DLL.
+
+LIBRARY      "NFCParser"
+DESCRIPTION  'NFCParser Windows Dynamic Link Library'
+
+EXPORTS
+    ; Explicit exports can go here
+	
+	CommandNFCData								@1
+	NfcUriRecordmakePayloadData					@2
+	NfcUriRecordmakePayloadDataUTF8Text			@3
+	NfcUriRecordmakePayloadDataUTF16Text		@4
+	NfcTnfMediaTypemakePayloadData				@5
+	NfcExternalRecordmakePayloadData			@6
+	NfcUriRecordmakeMifareWriteData 			@7
+	NfcUriRecordNdefmakeMifareWriteData			@8
+	NFCDataParser								@9

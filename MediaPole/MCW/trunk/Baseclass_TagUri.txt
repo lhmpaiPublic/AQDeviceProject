@@ -1,0 +1,12 @@
+0,aq-contents,video:AQ Corp.;http://121.254.234.134/p/mwc_kt/movie/aq.html,http://market.android.com/details?id=kr.co.aqnfcapp
+1,aq-contents,video:olleh;http://121.254.234.134/p/mwc_kt/movie/kt.html,http://market.android.com/details?id=kr.co.aqnfcapp
+2,aq-contents,video:AT&T;http://121.254.234.134/p/mwc_kt/movie/atnt.html,http://market.android.com/details?id=kr.co.aqnfcapp
+3,aq-contents,video:Vodafone;http://121.254.234.134/p/mwc_kt/movie/vodafone.html,http://market.android.com/details?id=kr.co.aqnfcapp
+331,aq-contents,pdf:http://121.254.234.134/p/mwc_kt/pdf/aq.pdf,http://market.android.com/details?id=kr.co.aqnfcapp
+332,aq-contents,pdf:http://121.254.234.134/p/mwc_kt/pdf/vodafone.pdf,http://market.android.com/details?id=kr.co.aqnfcapp
+333,aq-contents,pdf:http://121.254.234.134/p/mwc_kt/pdf/atnt.pdf,http://market.android.com/details?id=kr.co.aqnfcapp
+334,aq-contents,pdf:http://121.254.234.134/p/mwc_kt/pdf/kt.pdf,http://market.android.com/details?id=kr.co.aqnfcapp
+321,aq-contents,music:http://www.youtube.com/watch?v=9e5UHSc6u0M,http://market.android.com/details?id=kr.co.aqnfcapp
+322,aq-contents,music:http://www.youtube.com/watch?v=xqe9nXEyG0o,http://market.android.com/details?id=kr.co.aqnfcapp
+323,HEX,Smart Poster,http://cs.nfc.olleh.com:9201/taginfo.do?type=html&tagid=20111110012954_523,urn:mcode:id:2730.6.25.1.53,kt.com:nfccode
+324,HEX,Smart Poster,http://cs.nfc.olleh.com:9201/taginfo.do?type=html&tagid=20120206161511_618,urn:mcode:id:2730.6.25.1.58,kt.com:nfccode

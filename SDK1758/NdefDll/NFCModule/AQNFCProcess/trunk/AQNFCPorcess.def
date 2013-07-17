@@ -1,0 +1,9 @@
+; AQNFCProcess.def : Declares the module parameters for the DLL.
+
+LIBRARY      "AQNFCProcess"
+DESCRIPTION  'AQNFCProcess Windows Dynamic Link Library'
+
+EXPORTS
+    ; Explicit exports can go here
+	
+	init			@1

@@ -1,0 +1,9 @@
+0,URLBASE,http://m.cjmall.com
+131,URLBASE,http://goo.gl/bYKJf
+132,URLBASE,http://goo.gl/HHJ95
+133,URLBASE,http://goo.gl/zs9MW
+134,URLBASE,http://goo.gl/tbZUL
+135,URLBASE,http://goo.gl/CJLgj
+136,URLBASE,http://goo.gl/ZiQJa
+137,URLBASE,http://goo.gl/EQMVR
+138,URLBASE,http://goo.gl/UFEl8

@@ -1,0 +1,64 @@
+﻿<HTML>
+<HEAD>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=ks_c_5601-1987">
+</HEAD>
+
+<BODY ID=CTestDlgDlg BGCOLOR=LIGHTGREY>
+
+<script language="JavaScript" type="text/javascript">
+//Java Script function
+function funccalltest(data1)
+{
+   	var arr = [1,2,3,4,5,6]; //배열
+   	document.from.arr.value = arr.join(","); //arr에다가 실어 보냅니다.
+   	alert(data1);
+	return "returnvalue";
+}
+</script>
+
+
+<FONT face="芥竟">
+	<TABLE id="Table1" height="280" cellSpacing="1" cellPadding="1" width="528" border="1">
+		<!-- Tagstring -->
+		<TR>
+			<TD bgColor="#33cccc" ID="coupon1" TagData="http://www.google.co.kr">BK Coupon</TD>
+			<TD bgColor="#33cccc">JScriptfuncCall</TD>
+			<TD bgColor="#33cccc">3</TD>
+		</TR>
+		<TR>
+			<TD bgColor="#99ff33">4</TD>
+			<TD>
+				<a href="buttest1.html">링크</a>
+			</TD>
+			<TD>6</TD>
+		</TR>
+		<TR>
+			<TD>
+				<BUTTON STYLE="WIDTH:100" ID="ButtonOK" TagData="http://www.naver.com">확인<!-- Tagstring1 --></BUTTON>
+			</TD>
+			<TD bgColor="#339900">
+     				<BUTTON STYLE="WIDTH:100" ID="ButtonCancel">취소<!-- Tagstring2 --></BUTTON>
+			</TD>
+			<TD>
+				<input id="Text_Ok" type="text" th:value="*{email}" />
+				<input id="Text_Number" type="text" />
+				<input id="Text_Money" type="text" />
+				<input id="Text_Date" type="text" />
+			</TD>
+		</TR>
+	</TABLE>
+</FONT>
+<object id="Object1" classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" 
+codebase="http://active.macromedia.com/flash4/cabs/swflash.cab#version=4,0,0,0" width="550" 
+height="400">
+<param name="movie" value="swift3d.swf">
+<param name="play" value="true">
+<param name="loop" value="true">
+<param name="quality" value="high">
+</object>
+<FORM METHOD=POST name="from">
+      <INPUT TYPE="text" NAME="arr">
+</FORM>
+
+</BODY>
+</HTML>

@@ -1,0 +1,152 @@
+
+#ifndef __MAINGDIDLG_74F736E25AB94b5dA789E4730F58F2A1_H__
+#define __MAINGDIDLG_74F736E25AB94b5dA789E4730F58F2A1_H__
+
+#if _MSC_VER > 1000
+#pragma once
+#endif // _MSC_VER > 1000
+
+class CWTLIExplorer;
+class CServeTabDlg;
+class CServeManuDlg;
+class CServePopDlg;
+class CServeXmlDlg;
+class CMediaDlg;
+class CServeAlphaDlg;
+class CTagCompleteDlg;
+class CMainGdiDlg : public IMainGdiDlg
+{
+	//Ftp
+	CFtpFileDownload ftpdw;
+	//
+	CAQdeviceCmd aqde;
+
+	//스트링 저장 CAtlMap
+	CString strTabActive;
+	typedef CAtlMap<CString,IDlgInterface*,CStringElementTraits<CString> > TabDlgMap;
+	typedef CAtlMap<CString,IDlgInterface*,CStringElementTraits<CString> >::CPair* TabDlgMapPair;
+	TabDlgMap TabDlg;
+
+	//스트링 저장 CAtlMap
+	typedef CAtlMap<CString,IDlgInterface*,CStringElementTraits<CString> > ManuDlgMap;
+	typedef CAtlMap<CString,IDlgInterface*,CStringElementTraits<CString> >::CPair* ManuDlgMapPair;
+	ManuDlgMap ManuDlg;
+
+// 	//스트링 저장 CAtlMap
+// 	typedef CAtlMap<CString,CServeXmlDlg*,CStringElementTraits<CString> > XmlDlgMap;
+// 	typedef CAtlMap<CString,CServeXmlDlg*,CStringElementTraits<CString> >::CPair* XmlDlgMapPair;
+// 	XmlDlgMap XmlDlg;
+
+	//
+	//CServeAlphaDlg* AlphaDlg;
+	//int AlphaDlgActiveTime;
+
+	// CAtlMap UIRoot Event Data 정의 파일
+	typedef CAtlMap<int,CString> UIEvent;
+	typedef CAtlMap<int,CString>::CPair* UIEventPair;
+	UIEvent UIevent;
+	//
+	CThread NfcThread;
+
+	//DShow
+	CDShowPlay* MediaPlay;
+public:
+	//생성자
+	CMainGdiDlg();
+	//소멸자
+	~CMainGdiDlg();
+	//=================스래드 함수===========================//
+
+	//=======================================================//
+	//			변수 선언
+	//======================================================//
+	static DWORD WINAPI ReaderEventFunc(LPVOID lpThreadParameter, AQEventReaderKind readkind, byte* eventdata, int eventdatalen);
+	static DWORD WINAPI P2pEventFunc(LPVOID lpThreadParameter, AQEventP2PKind p2pkind, byte* eventdata, int eventdatalen);
+	static DWORD WINAPI CardEventFunc(LPVOID lpThreadParameter, AQEventCardKind cardkind, byte* eventdata, int eventdatalen);
+
+	DWORD  ReaderEventMessage(AQEventReaderKind readkind, byte* eventdata, int eventdatalen);
+	DWORD  P2pEventMessage(AQEventP2PKind p2pkind, byte* eventdata, int eventdatalen);
+	DWORD  CardEventMessage(AQEventCardKind cardkind, byte* eventdata, int eventdatalen);
+private:
+	HWND hWnd;
+	ULONG_PTR m_gdiplusToken;
+
+	//Tag download wav 파일
+	CString Tagdownwav;
+	//영상 체인지 버튼
+	//CSuperButton videochange;
+	//======================================================//
+	//			버튼 객체
+	//======================================================//
+	
+	//CWTLIExplorer* pBrowser;
+	//
+	CServePopDlg* ServePopdlg;
+	//경로 저장
+	//Media Tag Id
+	UINT MediaTagId;
+	//
+	CTagCompleteDlg* TagCompDlg;
+	//|=============================================
+	//|카드 메시지 상태 변수
+	//|==================================================
+	//NFC Data Write Type 세팅 값
+	AQNFCWriteType writetype;
+	//
+	BOOL CommandDataWriteSetting(UINT cmdnum);
+	//디버그 출력
+	void DebugEditCall(CString str);
+	//ServeDlg Tap 메시 처리
+	void ServeTabDlgMsg(WPARAM wParam, LPARAM lParam);
+	//ServeDlg Menu 메시 처리
+	void ServeMenuDlgMsg(WPARAM wParam, LPARAM lParam);
+	//MediaDlg  메시 처리
+	void MediaDlgMsg(WPARAM wParam, LPARAM lParam);
+public:
+	//======================================================//
+	//			일반 함수
+	//======================================================//
+	//그림을 다시 그리기 위해서 호출
+	virtual void MainGdiinvalidateRect(CRect* Rc, BOOL bErase);
+
+	//NFC 전송 데이터 NDEF 파싱 저장
+	void LoadCommandData(vecFileStreamString CmdLoadData);
+	//컨트롤 이벤트 메시지 처리를 위한 데이터 저장
+	void EventMsgData(vecFileStreamString eventLoadData);
+	//=======================================================//
+	//--------------------------------------------------------------
+	//|
+	//|
+	//|
+	//---------------------------------------------------------------
+	void ThreadLoopFunction();
+	//
+	//thread 함수
+	static DWORD WINAPI ThreadProcess(LPVOID lpArg);
+	//======================================================//
+	//			변수
+	//======================================================//
+
+
+	//======================================================//
+	//			인터페이스 선언 재 정의 함수
+	//======================================================//
+	//클래스에 있는 객체 메모리 해제
+	virtual void ControlDestroy();
+	//Dlg 클래스 초기화
+	virtual void initDlg(HWND _hWnd);
+	//Dlg 그리기 함수
+	virtual void DrawPaint();
+	//버튼 클릭 메시지(버튼 클릭 전체)
+	virtual BOOL ButtonClickedMessage(UINT uNotifyCode, int nID);
+
+	//UI 조정 이벤트 받기 위한 함수
+	virtual BOOL NfcAqDeviceMessage(WPARAM wParam);
+	//=======================================================//
+	virtual BOOL ServeDlgMessage(UINT uMsg, WPARAM wParam, LPARAM lParam);
+
+
+	//
+	virtual BOOL MediaPlayTimer(UINT nIDEvent);
+};
+#endif// __MAINGDIDLG_74F736E25AB94b5dA789E4730F58F2A1_H__

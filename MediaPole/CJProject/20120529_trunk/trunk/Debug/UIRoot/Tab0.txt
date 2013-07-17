@@ -1,0 +1,3 @@
+0,626
+backgrand.png
+9,650,164,Itembtn_01.png,Itembtnmask_01.png,121

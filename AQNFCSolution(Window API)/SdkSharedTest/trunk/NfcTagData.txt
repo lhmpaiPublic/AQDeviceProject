@@ -1,0 +1,7 @@
+Google,URLBASE,http://www.google.co.kr
+TKTest,#$,URLN$http://www.google.co.kr$http://www.imyq.co.kr
+AQCon,GEN,aq-contents,mp3:,http://market.android.com/details?id=kr.co.aqnfcapp
+URL3,URLN,http://www.google.co.kr,http://www.naver.com,http://imyq.co.kr
+GENURL,GEN,aq-contents,Mp3:,http://www.imyq.co.kr
+GENURL2,GENURLN,aq-contents,Mp3:,http://www.imyq.co.kr,http://www.naver.com
+MWC\n,MIMEAPP\n,#,vnd.kt.com,APP#A:com.kt.android.showtouch;com.kt.android.showtouch.Loading#AP:FOREIGN_COUPON=Y&

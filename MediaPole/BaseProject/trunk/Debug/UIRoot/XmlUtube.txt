@@ -1,0 +1,9 @@
+CJUtube.xml
+http://gdata.youtube.com/feeds/api/users/styleoshop/uploads?max-results=10
+Item_01.jpg,Item_02.jpg,Item_03.jpg,Item_04.jpg
+0,1400
+backgrand.png
+2,0,0,styleoshop1.png,0,131
+2,541,0,styleoshop2.png,0,132
+2,0,260,styleoshop3.png,0,133
+2,541,260,styleoshop4.png,0,134

@@ -1,0 +1,216 @@
+// Microsoft Visual C++ generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// 한국어 resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_KOR)
+#ifdef _WIN32
+LANGUAGE LANG_KOREAN, SUBLANG_DEFAULT
+#pragma code_page(949)
+#endif //_WIN32
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE 
+BEGIN
+    "#include ""afxres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// PNG
+//
+
+IDB_BASEBRAND           PNG                     "res\\Backgrand\\base.png"
+IDB_SERVETABDLG_BACKGRAND_01 PNG                     "res\\ServeTabDlg\\Backgrand\\01.png"
+IDB_SERVETABDLG_POPTAB1_01 PNG                     "res\\ServeTabDlg\\PopTab1\\01.png"
+IDB_SERVETABDLG_POPTAB1_02 PNG                     "res\\ServeTabDlg\\PopTab1\\02.png"
+IDB_SERVETABDLG_POPTAB1_03 PNG                     "res\\ServeTabDlg\\PopTab1\\03.png"
+IDB_SERVETABDLG_POPTAB1_04 PNG                     "res\\ServeTabDlg\\PopTab1\\04.png"
+IDB_SERVETABDLG_POPTAB1_05 PNG                     "res\\ServeTabDlg\\PopTab1\\05.png"
+IDB_SERVETABDLG_POPTAB1_06 PNG                     "res\\ServeTabDlg\\PopTab1\\06.png"
+IDB_SERVETABDLG_POPTAB1_07 PNG                     "res\\ServeTabDlg\\PopTab1\\07.png"
+IDB_SERVETABDLG_POPTAB1_08 PNG                     "res\\ServeTabDlg\\PopTab1\\08.png"
+IDB_SERVETABDLG_POPTAB2_01 PNG                     "res\\ServeTabDlg\\PopTab2\\01.png"
+IDB_SERVETABDLG_POPTAB2_02 PNG                     "res\\ServeTabDlg\\PopTab2\\02.png"
+IDB_SERVETABDLG_POPTAB2_03 PNG                     "res\\ServeTabDlg\\PopTab2\\03.png"
+IDB_SERVETABDLG_POPTAB2_04 PNG                     "res\\ServeTabDlg\\PopTab2\\04.png"
+IDB_SERVETABDLG_POPTAB2_05 PNG                     "res\\ServeTabDlg\\PopTab2\\05.png"
+IDB_SERVETABDLG_POPTAB2_06 PNG                     "res\\ServeTabDlg\\PopTab2\\06.png"
+IDB_SERVETABDLG_POPTAB2_07 PNG                     "res\\ServeTabDlg\\PopTab2\\07.png"
+IDB_SERVETABDLG_POPTAB2_08 PNG                     "res\\ServeTabDlg\\PopTab2\\08.png"
+IDB_SERVETABDLG_POPTAB3_01 PNG                     "res\\ServeTabDlg\\PopTab3\\01.png"
+IDB_SERVETABDLG_POPTAB3_02 PNG                     "res\\ServeTabDlg\\PopTab3\\02.png"
+IDB_SERVETABDLG_POPTAB3_03 PNG                     "res\\ServeTabDlg\\PopTab3\\03.png"
+IDB_SERVETABDLG_POPTAB3_04 PNG                     "res\\ServeTabDlg\\PopTab3\\04.png"
+IDB_SERVETABDLG_POPTAB3_05 PNG                     "res\\ServeTabDlg\\PopTab3\\05.png"
+IDB_SERVETABDLG_POPTAB3_06 PNG                     "res\\ServeTabDlg\\PopTab3\\06.png"
+IDB_SERVETABDLG_POPTAB3_07 PNG                     "res\\ServeTabDlg\\PopTab3\\07.png"
+IDB_SERVETABDLG_POPTAB3_08 PNG                     "res\\ServeTabDlg\\PopTab3\\08.png"
+IDB_SERVETABDLG_POPTAB4_01 PNG                     "res\\ServeTabDlg\\PopTab4\\01.png"
+IDB_SERVETABDLG_POPTAB4_02 PNG                     "res\\ServeTabDlg\\PopTab4\\02.png"
+IDB_SERVETABDLG_POPTAB4_03 PNG                     "res\\ServeTabDlg\\PopTab4\\03.png"
+IDB_SERVETABDLG_POPTAB4_04 PNG                     "res\\ServeTabDlg\\PopTab4\\04.png"
+IDB_SERVETABDLG_POPTAB4_05 PNG                     "res\\ServeTabDlg\\PopTab4\\05.png"
+IDB_SERVETABDLG_POPTAB4_06 PNG                     "res\\ServeTabDlg\\PopTab4\\06.png"
+IDB_SERVETABDLG_POPTAB4_07 PNG                     "res\\ServeTabDlg\\PopTab4\\07.png"
+IDB_SERVETABDLG_POPTAB4_08 PNG                     "res\\ServeTabDlg\\PopTab4\\08.png"
+IDB_SERVETABDLG_TABBTN1_01 PNG                     "res\\ServeTabDlg\\TabBtn1\\01.png"
+IDB_SERVETABDLG_TABBTN1_02 PNG                     "res\\ServeTabDlg\\TabBtn1\\02.png"
+IDB_SERVETABDLG_TABBTN1_03 PNG                     "res\\ServeTabDlg\\TabBtn1\\03.png"
+IDB_SERVETABDLG_TABBTN1_04 PNG                     "res\\ServeTabDlg\\TabBtn1\\04.png"
+IDB_SERVETABDLG_TABBTN1_05 PNG                     "res\\ServeTabDlg\\TabBtn1\\05.png"
+IDB_SERVETABDLG_TABBTN1_06 PNG                     "res\\ServeTabDlg\\TabBtn1\\06.png"
+IDB_SERVETABDLG_TABBTN1_07 PNG                     "res\\ServeTabDlg\\TabBtn1\\07.png"
+IDB_SERVETABDLG_TABBTN1_08 PNG                     "res\\ServeTabDlg\\TabBtn1\\08.png"
+IDB_SERVETABDLG_TABBTN2_01 PNG                     "res\\ServeTabDlg\\TabBtn2\\01.png"
+IDB_SERVETABDLG_TABBTN2_02 PNG                     "res\\ServeTabDlg\\TabBtn2\\02.png"
+IDB_SERVETABDLG_TABBTN2_03 PNG                     "res\\ServeTabDlg\\TabBtn2\\03.png"
+IDB_SERVETABDLG_TABBTN2_04 PNG                     "res\\ServeTabDlg\\TabBtn2\\04.png"
+IDB_SERVETABDLG_TABBTN2_05 PNG                     "res\\ServeTabDlg\\TabBtn2\\05.png"
+IDB_SERVETABDLG_TABBTN2_06 PNG                     "res\\ServeTabDlg\\TabBtn2\\06.png"
+IDB_SERVETABDLG_TABBTN2_07 PNG                     "res\\ServeTabDlg\\TabBtn2\\07.png"
+IDB_SERVETABDLG_TABBTN2_08 PNG                     "res\\ServeTabDlg\\TabBtn2\\08.png"
+IDB_SERVETABDLG_TABBTN3_01 PNG                     "res\\ServeTabDlg\\TabBtn3\\01.png"
+IDB_SERVETABDLG_TABBTN3_02 PNG                     "res\\ServeTabDlg\\TabBtn3\\02.png"
+IDB_SERVETABDLG_TABBTN3_03 PNG                     "res\\ServeTabDlg\\TabBtn3\\03.png"
+IDB_SERVETABDLG_TABBTN3_04 PNG                     "res\\ServeTabDlg\\TabBtn3\\04.png"
+IDB_SERVETABDLG_TABBTN3_05 PNG                     "res\\ServeTabDlg\\TabBtn3\\05.png"
+IDB_SERVETABDLG_TABBTN3_06 PNG                     "res\\ServeTabDlg\\TabBtn3\\06.png"
+IDB_SERVETABDLG_TABBTN3_07 PNG                     "res\\ServeTabDlg\\TabBtn3\\07.png"
+IDB_SERVETABDLG_TABBTN3_08 PNG                     "res\\ServeTabDlg\\TabBtn3\\08.png"
+IDB_SERVETABDLG_TABBTN4_01 PNG                     "res\\ServeTabDlg\\TabBtn4\\01.png"
+IDB_SERVETABDLG_TABBTN4_02 PNG                     "res\\ServeTabDlg\\TabBtn4\\02.png"
+IDB_SERVETABDLG_TABBTN4_03 PNG                     "res\\ServeTabDlg\\TabBtn4\\03.png"
+IDB_SERVETABDLG_TABBTN4_04 PNG                     "res\\ServeTabDlg\\TabBtn4\\04.png"
+IDB_SERVETABDLG_TABBTN4_05 PNG                     "res\\ServeTabDlg\\TabBtn4\\05.png"
+IDB_SERVETABDLG_TABBTN4_06 PNG                     "res\\ServeTabDlg\\TabBtn4\\06.png"
+IDB_SERVETABDLG_TABBTN4_07 PNG                     "res\\ServeTabDlg\\TabBtn4\\07.png"
+IDB_SERVETABDLG_TABBTN4_08 PNG                     "res\\ServeTabDlg\\TabBtn4\\08.png"
+IDB_SERVEMANUDLG_BACKGRAND_02 PNG                     "res\\ServeManuDlg\\Backgrand\\02.png"
+IDB_SERVEMANUDLG_BACKGRAND_01 PNG                     "res\\ServeManuDlg\\Backgrand\\01.png"
+IDB_SERVEMANUDLG_MANUBTN_1_01 PNG                     "res\\ServeManuDlg\\ManuBtn\\1_01.png"
+IDB_SERVEMANUDLG_MANUBTN_1_02 PNG                     "res\\ServeManuDlg\\ManuBtn\\1_02.png"
+IDB_SERVEMANUDLG_MANUBTN_1_03 PNG                     "res\\ServeManuDlg\\ManuBtn\\1_03.png"
+IDB_SERVEMANUDLG_MANUBTN_1_04 PNG                     "res\\ServeManuDlg\\ManuBtn\\1_04.png"
+IDB_SERVEMANUDLG_MANUBTNMASK_1_01 PNG                     "res\\ServeManuDlg\\ManuBtnMask\\1_01.png"
+IDB_SERVEMANUDLG_MANUBTNMASK_1_02 PNG                     "res\\ServeManuDlg\\ManuBtnMask\\1_02.png"
+IDB_SERVEMANUDLG_MANUBTNMASK_1_03 PNG                     "res\\ServeManuDlg\\ManuBtnMask\\1_03.png"
+IDB_SERVEMANUDLG_MANUBTNMASK_1_04 PNG                     "res\\ServeManuDlg\\ManuBtnMask\\1_04.png"
+IDB_SERVEMANUDLG_POPMANU_1_01 PNG                     "res\\ServeManuDlg\\PopManu\\1_01.png"
+IDB_SERVEMANUDLG_POPMANU_1_02 PNG                     "res\\ServeManuDlg\\PopManu\\1_02.png"
+IDB_SERVEMANUDLG_POPMANU_1_03 PNG                     "res\\ServeManuDlg\\PopManu\\1_03.png"
+IDB_SERVEMANUDLG_POPMANU_1_04 PNG                     "res\\ServeManuDlg\\PopManu\\1_04.png"
+IDB_SERVEMANUDLG_BACKGRAND_03 PNG                     "res\\ServeManuDlg\\Backgrand\\03.png"
+IDB_SERVEMANUDLG_MANUBTN_2_01 PNG                     "res\\ServeManuDlg\\ManuBtn\\2_01.png"
+IDB_SERVEMANUDLG_MANUBTN_2_02 PNG                     "res\\ServeManuDlg\\ManuBtn\\2_02.png"
+IDB_SERVEMANUDLG_MANUSTATIC_1_01 PNG                     "res\\ServeManuDlg\\ManuStatic\\1_01.png"
+IDB_SERVEMANUDLG_MANUSTATIC_1_02 PNG                     "res\\ServeManuDlg\\ManuStatic\\1_02.png"
+IDB_SERVEMANUDLG_MANUSTATIC_2_01 PNG                     "res\\ServeManuDlg\\ManuStatic\\2_01.png"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// GIF
+//
+
+IDR_SERVETABDLG_POPGIF_01 GIF                     "res\\ServeTabDlg\\PopGif\\01.gif"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE 
+BEGIN
+    IDS_MAININFO            "1100,1200,1300,1400"
+    IDS_MAINBACKGRAND       "101"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_SERVEDLGBTNANIINFO_1 "626,107,1111,1112"
+    IDS_SERVEDLGBTNANIINFO_2 "626,107,1113,1114"
+    IDS_SERVEDLGBTNANIINFO_3 "626,107,1115,1116"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_SERVEDLGBTNANIINFO_4 "626,107,1117,1118"
+    IDS_SERVEDLGBTNANI_01   "149,150,151,152"
+    IDS_SERVEDLGBTNANI_02   "153,154,155,156"
+    IDS_SERVEDLGBTNANI_03   "157,158,159,160"
+    IDS_SERVEDLGBTNANI_04   "161,162,163,164"
+    IDS_SERVEDLGBTNANI_05   "165,166,167,168"
+    IDS_SERVEDLGBTNANI_06   "169,170,171,172"
+    IDS_SERVEDLGBTNANI_07   "173,174,175,176"
+    IDS_SERVEDLGBTNANI_08   "177,178,179,180"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_SERVEDLGMANUINFO_1  "1156,181,1211,1212,1213,1214"
+    IDS_SERVEDLGMANUINFO_2  "1156,195,1215,1216,1221"
+    IDS_SERVEDLGMANUBTN_1_01 "0,0,130,183,0"
+    IDS_SERVEDLGMANUBTN_1_02 "0,0,347,184,0"
+    IDS_SERVEDLGMANUBTN_1_03 "0,495,130,185,0"
+    IDS_SERVEDLGMANUBTN_1_04 "0,796,130,186,0"
+    IDS_SERVEDLGMANUBTN_2_01 "0,0,0,196,0"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_SERVEDLGPOP_01      "626,191,108,8000"
+END
+
+STRINGTABLE 
+BEGIN
+    IDS_SERVEDLGMANUBTN_2_02 "0,222,282,198,0"
+    IDS_SERVEDLGMANUSTA_2_01 "2,540,0,201,7"
+END
+
+#endif    // 한국어 resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+

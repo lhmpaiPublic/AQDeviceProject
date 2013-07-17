@@ -1,0 +1,8 @@
+version=12,08,08,01
+type=1
+http://121.254.234.134:8080/CJUpdateRoot
+updatetest.txt
+MediaFile,UIRoot,UIRoot\Pop,UIRoot\Tab,UIRoot\Tab1
+http://121.254.234.134:8080/cjJSPFile/cjclientlog.jsp
+param=cjchecktext
+HOSTNUM_1

@@ -1,0 +1,76 @@
+; AQdeviceDll.def : Declares the module parameters for the DLL.
+
+LIBRARY      "AQdeviceDll_Debug"
+DESCRIPTION  'AQdeviceDll Windows Dynamic Link Library'
+
+EXPORTS
+    ; Explicit exports can go here
+	
+	PollingStart				@1
+	PollingReStart				@2
+	PollingStop					@3
+	SESSIONClose				@4
+	AQDeviceVersion				@5
+	NfcApduCommand				@6
+	NDEFDataWrite				@7
+	NDEFDataRead				@8
+	JEWELTOPAZCmdResp			@9
+	ISO15693CmdResp				@10
+	ISO7816Open					@11
+	ISO7816Close				@12
+	ISO7816CmdResp				@13
+	NFCIp1Send					@14
+	NPPServer					@15
+	NPPClient					@16
+	MIFAREAuth					@17
+	MIFARERead					@18
+	MIFAREWrite					@19
+	AQAuthSamInit				@20
+	AQAuthVerify				@21
+	GetParameter				@22
+	SetParameter				@23
+	LEDControl					@24
+	SOFTReset					@25
+	SERIALNumberWrite			@26
+	SERIALNumberRead			@27
+	
+	FWUpdateRequest				@28
+	FWUpdateStart				@29
+	FWUpdateRun					@30
+	FWUpdateStop				@31
+	
+	AQNFCManager				@50
+	AQNFCDestroy				@51
+	GetSamCount					@52
+	SetNFCCardMode				@53
+	SetNFCReaderMode			@54
+	SetNFCP2PMode				@55
+	SetFirmwareUpdateMode		@56
+	GetFirmwareVersion			@57
+	
+	NFCDataParser				@58
+	CommandNFCData				@59
+	AQDeviceNFCData				@60
+	AQDeviceNFCDataCardWrite	@61
+	AQDeviceNFCDataP2PWrite		@62
+	AQDeviceNFCDataP2PServer	@63
+	
+	AQNFCDelayManager			@64
+	AQNfcDelayP2PServer			@65
+	AQNfcDelayP2PClient			@66
+	AQNfcDelayCard				@67
+	AQNfcDelayReader			@68
+	AQNfcDelayPollingStop		@69
+	AQNfcDelayLed				@70
+	AQNfcDelayNfcOpen			@71
+	
+	AQNfcOpenState				@100
+	CreateAQNfcShared			@101
+	ReleaseAQNfcShared			@102
+	SharedCommand				@103
+	SharedCommandResp			@104
+	ISO7816Openshared			@105
+	ISO7816CmdRespShared		@106
+	ISO7816CloseShared			@107
+	GetWebLicenseSend32Data		@108
+	GetWebLicenseSend16Data		@109

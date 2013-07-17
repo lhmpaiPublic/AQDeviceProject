@@ -1,0 +1,8 @@
+131,1,131,Pop\Pop_Item_01.png,841,305,131,20000,944,0,Pop\Pop_Item_02.png
+132,1,132,Pop\Pop_Item_01.png,841,305,132,20000,944,0,Pop\Pop_Item_02.png
+133,1,133,Pop\Pop_Item_01.png,841,305,133,20000,944,0,Pop\Pop_Item_02.png
+134,1,134,Pop\Pop_Item_01.png,841,305,134,20000,944,0,Pop\Pop_Item_02.png
+135,1,135,Pop\Pop_Item_01.png,841,305,135,20000,944,0,Pop\Pop_Item_02.png
+136,1,136,Pop\Pop_Item_01.png,841,305,136,20000,944,0,Pop\Pop_Item_02.png
+137,1,137,Pop\Pop_Item_01.png,841,305,137,20000,944,0,Pop\Pop_Item_02.png
+138,1,138,Pop\Pop_Item_01.png,841,305,138,20000,944,0,Pop\Pop_Item_02.png

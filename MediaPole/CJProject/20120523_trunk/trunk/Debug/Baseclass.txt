@@ -1,0 +1,7 @@
+UIRoot
+MediaFile
+Baseclass_TagUri.txt
+UIRoot_Event.txt
+TagComplete\Image.png,TagComplete\Mask.png,5000
+Effect\TagDownload.WAV
+AQdeviceDll.dll

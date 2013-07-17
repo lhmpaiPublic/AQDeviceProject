@@ -1,0 +1,61 @@
+// AQModuleServer.idl : AQModuleServer의 IDL 소스입니다.
+//
+
+// 이 파일은 MIDL 도구에 의해 처리되어
+// 형식 라이브러리(AQModuleServer.tlb) 및 마샬링 코드가 생성됩니다.
+
+import "oaidl.idl";
+import "ocidl.idl";
+
+[
+	object,
+	uuid(1A671BBE-BB65-4A8B-BCB4-4A0529CADC74),
+	dual,
+	nonextensible,
+	helpstring("IAQModule 인터페이스"),
+	pointer_default(unique)
+]
+interface IAQModule : IDispatch{
+	[id(1), helpstring("메서드 NfcStartMode")] HRESULT NfcStartMode([in] BYTE StartMode);
+	[id(2), helpstring("메서드 TransferNfcData")] HRESULT TransferNfcData([in] BSTR bstrData, [in] LONG Datalen);
+	[id(3), helpstring("메서드 JscriptCall")] HRESULT JscriptCall([in] IDispatch* pWindow, [in] BSTR methodname);
+};
+[
+	object,
+	uuid(E4B2D5F9-A8E8-4580-8025-5613255EB659),
+	dual,
+	helpstring("IAQModuleEvent Interface"),
+	pointer_default(unique)
+]
+interface IAQModuleEvent : IDispatch{
+	[id(1), helpstring("메서드 GetNfcData")] HRESULT GetNfcData([in] BSTR nfcdata, [in] LONG datalen);
+};
+[
+	uuid(A099FBFC-4A46-4DF9-953C-08F6706FB1F5),
+	version(1.0),
+	helpstring("AQModuleServer 1.0 형식 라이브러리")
+]
+library AQModuleServerLib
+{
+	importlib("stdole2.tlb");
+	[
+		uuid(04EA2145-098C-4450-B326-4C92FE7B0367),
+		helpstring("_IAQModuleEvents Interface")
+	]
+	dispinterface _IAQModuleEvents
+	{
+		properties:
+		methods:
+			[id(1), helpstring("메서드 GetNfcData")] HRESULT GetNfcData([in] BSTR nfcdata, [in] LONG datalen);
+	};
+	[
+		uuid(F215B233-DB2B-4B60-A3AE-B0AE806AB8A5),
+		helpstring("AQModule Class")
+	]
+	coclass AQModule
+	{
+		[default] interface IAQModule;
+		[default, source] dispinterface _IAQModuleEvents;
+		[source] interface IAQModuleEvent;
+	};
+};

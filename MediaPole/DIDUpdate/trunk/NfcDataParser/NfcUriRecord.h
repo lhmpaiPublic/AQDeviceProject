@@ -1,0 +1,61 @@
+#ifndef __NFCURIRECORD_74F736E25AB94b5dA789E4730F58F2A1_H__
+#define __NFCURIRECORD_74F736E25AB94b5dA789E4730F58F2A1_H__
+
+#if _MSC_VER > 1000
+#pragma once
+#endif // _MSC_VER > 1000
+
+class CNfcUriRecord {
+
+	struct mItem
+	{
+		byte cmd;
+		CString cmdName;
+	};
+	class MyTraits : public CElementTraits<mItem>
+	{
+	public:
+		static bool CompareElements(const mItem& element1, const mItem& element2)
+		{
+			if(element1.cmdName.Compare(element2.cmdName)==0)
+				return true;
+			else
+				return false;
+		}
+	};
+	//Well Know Header
+	static const byte Well_Known_Header[4];
+	//
+	static BOOL AddData(int _cmd, CString _cmdName);
+	//
+	static BOOL GetCmd(CString _cmdName, byte& _cmd);
+	//
+	static BOOL KeyFindCmd(CString uridata, CString& _cmdName, byte& _cmd);
+	//NFC Forum well-known type [NFC RTD]
+	//uri mime type storage
+	static CAtlList<mItem,MyTraits> storage;
+public:
+	//생성자
+	CNfcUriRecord();
+	//소멸자
+	~CNfcUriRecord();
+
+	//Payload Type aqcoupon
+	static const byte Rtd_Uri_PayloadType[2];
+
+	//Mifare 정의
+	//Data Start
+	static const byte MifareUri_Start;
+	//Data End 
+	static const byte MifareUri_End;
+	//payload make
+	//U uri
+	static void makePayloadData(NfcHeader headertype, byte* uridata, int uridatalen, byte* NfcParserData, int& NfcParserDatalen);
+	//T 표준 Text UTF-8
+	static void CNfcUriRecord::makePayloadDataUTF8Text(NfcHeader headertype, byte* lang, int langlen, byte* uridata, int uridatalen, byte* NfcParserData, int& NfcParserDatalen);
+	//T 표준 Text UTF-16
+	static void CNfcUriRecord::makePayloadDataUTF16Text(NfcHeader headertype, byte* lang, int langlen, byte* uridata, int uridatalen, byte* NfcParserData, int& NfcParserDatalen);
+	//Mifare data
+	static void makeMifareWriteData(byte* uridata, int uridatalen, byte* NfcParserData, int& NfcParserDatalen);
+};
+#endif //__NFCURIRECORD_74F736E25AB94b5dA789E4730F58F2A1_H__

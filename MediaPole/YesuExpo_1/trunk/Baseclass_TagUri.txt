@@ -1,0 +1,14 @@
+0,HEX,Smart Poster,http://cs.nfc.olleh.com:9201/taginfo.do?type=html&tagid=20111110012954_523,urn:mcode:id:2730.6.25.1.53,kt.com:nfccode
+1,aq-contents,video:AQ Corp.;http://121.254.234.134/p/yeosu/2.html,http://market.android.com/details?id=kr.co.aqnfcapp
+301,vnd.mdapp,sid=1:bid=00000000000000000032,http://market.android.com/details?id=com.qnsolv.nfc.md
+302,vnd.mdapp,sid=1:bid=00000000000000000044,http://market.android.com/details?id=com.qnsolv.nfc.md
+303,vnd.mdapp,sid=1:bid=00000000000000000055,http://market.android.com/details?id=com.qnsolv.nfc.md
+304,vnd.mdapp,sid=1:bid=00000000000000000022,http://market.android.com/details?id=com.qnsolv.nfc.md
+305,vnd.mdapp,sid=1:bid=00000000000000000004,http://market.android.com/details?id=com.qnsolv.nfc.md
+306,vnd.mdapp,sid=1:bid=00000000000000000052,http://market.android.com/details?id=com.qnsolv.nfc.md
+307,vnd.mdapp,sid=1:bid=00000000000000000034,http://market.android.com/details?id=com.qnsolv.nfc.md
+308,vnd.mdapp,sid=1:bid=00000000000000000035,http://market.android.com/details?id=com.qnsolv.nfc.md
+321,aq-contents,music:http://www.youtube.com/watch?v=9e5UHSc6u0M,http://market.android.com/details?id=kr.co.aqnfcapp
+322,aq-contents,music:http://www.youtube.com/watch?v=xqe9nXEyG0o,http://market.android.com/details?id=kr.co.aqnfcapp
+323,aq-contents,mp3:http://121.254.234.134/p/mp3/the_sea_kor.mp3,http://market.android.com/details?id=kr.co.aqnfcapp
+324,aq-contents,mp3:http://121.254.234.134/p/mp3/the_sea_eng.mp3,http://market.android.com/details?id=kr.co.aqnfcapp

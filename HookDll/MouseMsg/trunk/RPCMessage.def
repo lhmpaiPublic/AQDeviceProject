@@ -1,0 +1,7 @@
+; RPCMessage.def : Declares the module parameters for the DLL.
+
+LIBRARY	"RPCMessage"
+DESCRIPTION  'RPCMessage Windows Dynamic Link Library'
+
+EXPORTS
+    ; Explicit exports can go here

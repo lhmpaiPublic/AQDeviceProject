@@ -1,0 +1,26 @@
+HKCR
+{
+	AQModuleServer.AQModule.1 = s 'AQModule Class'
+	{
+		CLSID = s '{F215B233-DB2B-4B60-A3AE-B0AE806AB8A5}'
+	}
+	AQModuleServer.AQModule = s 'AQModule Class'
+	{
+		CLSID = s '{F215B233-DB2B-4B60-A3AE-B0AE806AB8A5}'
+		CurVer = s 'AQModuleServer.AQModule.1'
+	}
+	NoRemove CLSID
+	{
+		ForceRemove {F215B233-DB2B-4B60-A3AE-B0AE806AB8A5} = s 'AQModule Class'
+		{
+			ProgID = s 'AQModuleServer.AQModule.1'
+			VersionIndependentProgID = s 'AQModuleServer.AQModule'
+			ForceRemove 'Programmable'
+			InprocServer32 = s '%MODULE%'
+			{
+				val ThreadingModel = s 'Apartment'
+			}
+			'TypeLib' = s '{A099FBFC-4A46-4DF9-953C-08F6706FB1F5}'
+		}
+	}
+}

@@ -1,0 +1,31 @@
+// dllmain.cpp : DLL 응용 프로그램의 진입점을 정의합니다.
+#include "stdafx.h"
+
+#include "resource.h"
+#include "HtmlViewDlg/HtmlViewDlg.h"
+#include "MainDlg.h"
+CAppModule _Module;
+HMODULE _hModule;
+//Event thread 함수
+DWORD WINAPI MessageThreadProcess(LPVOID lpArg);
+BOOL APIENTRY DllMain( HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReserved)
+{
+	switch (ul_reason_for_call)
+	{
+	case DLL_PROCESS_ATTACH:
+		{
+			_hModule = hModule;
+		}break;
+	case DLL_THREAD_ATTACH: break;
+	case DLL_THREAD_DETACH: break;
+	case DLL_PROCESS_DETACH:
+		{
+		}
+		break;
+	}
+	return TRUE;
+}
+
+
+ 
+

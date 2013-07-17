@@ -1,0 +1,5 @@
+2012.01.27
+1. 기존 thread를 pthread 로 변경
+2. Event 를 semaphore 로 변경 
+3. read block를 막기 위해 read semaphore 추가
+4. 현재 read에 대한 타임아웃 처리가 되어 있지 않다.

@@ -1,0 +1,6 @@
+AQ,URLBASE,http://aqtouch.com
+TKTest,#$,URLN$http://aqtouch.com$http://www.imyq.co.kr
+AQCon,GEN,aq-contents,mp3:,http://aqtouch.com
+URL3,URLN,http://aqtouch.com,http://www.naver.com,http://imyq.co.kr
+GENURL,GEN,aq-contents,Mp3:,http://aqtouch.com
+GENURL2,GENURLN,aq-contents,Mp3:,http://aqtouch.com,http://www.naver.com
