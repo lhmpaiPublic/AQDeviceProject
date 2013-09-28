@@ -630,15 +630,21 @@ BOOL CMainGdiDlg::NfcAqDeviceMessage(WPARAM wParam, LPARAM lParam)
 					}
 					ManuTabDlgShow = TaggingToken[0];
 					ManuTabDlg[TaggingToken[0]]->DlgShow(SW_SHOW);
+					//사운드
+					GASound::SoundPlay(UIRoot+_T("\\")+TaggingToken[1]);
+					//sound.SetSoundPlay(UIRoot+_T("\\")+TaggingToken[1]);
 				}
 				else if(HtmlDlg.Lookup(strTabActive))
-				{	
-					PostMessage(hWnd, WM_HTMLTAGRESETMESSAGE, 5, NULL);
-					HtmlDlg[strTabActive]->CallJSripte(TaggingToken[0]);
+				{
+					UINT CompletSet;
+					CTypeChangHelp::stringtoUINT(TaggingToken[1], CompletSet);
+					//완료 메시지 수신 시 진행 상태 호출
+					PostMessage(hWnd, WM_HTMLTAGRESETMESSAGE, CompletSet, NULL);
+					if(TaggingToken[0].Compare(_T("00")))	
+					{
+						HtmlDlg[strTabActive]->CallJSripte(TaggingToken[0]);
+					}
 				}
-				//사운드
-				//GASound::SoundPlay(UIRoot+_T("\\")+TaggingToken[1]);
-				//sound.SetSoundPlay(UIRoot+_T("\\")+TaggingToken[1]);
 			}
 		}break;
 	case AQDCMSG_NFCOPENFAILE:
@@ -691,6 +697,10 @@ BOOL CMainGdiDlg::ServeDlgMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_HTMLTAGWRITEMESSAGE:
 		{
 			HtmlTagWriteEventMsg(wParam, lParam);
+		}break;
+	case WM_P2PCOMPLETMESSAGE:
+		{
+			P2PCompletEventMsg(wParam, lParam);
 		}break;
 	case WM_HTMLTAGRESETMESSAGE:
 		{
@@ -776,6 +786,64 @@ void CMainGdiDlg::HtmlTagWriteEventMsg(WPARAM wParam, LPARAM lParam)
 					}
 				}
 			}break;
+		case 2:
+			{
+				UINT Tagid=0;
+				UINT delaytime=0;
+				vector<CString> TagToken;
+				CTypeChangHelp::Tokenize(eventToken[1].GetBuffer(0), TagToken);
+				CTypeChangHelp::stringtoUINT(TagToken[0], Tagid);
+				CTypeChangHelp::stringtoUINT(TagToken[1], delaytime);
+				if(P2PServerMode())
+				{
+					TaggingId = Tagid;
+					if(TagToken[1].Compare(_T("00")))	
+					{
+						HtmlDlg[strTabActive]->CallJSripte(TagToken[2]);
+					}
+				}
+			}break;
+		}
+	}
+}
+//--------------------------------------------------------------
+//|
+//| 
+//|
+//---------------------------------------------------------------
+void CMainGdiDlg::P2PCompletEventMsg(WPARAM wParam, LPARAM lParam)
+{
+	if(HtmlDlg.Lookup(strTabActive))
+	{
+		if(CDebugDlg::Obj) CDebugDlg::Obj->Write(HtmlDlg[strTabActive]->HtmlActivePageName());
+	}
+	if(UIevent.IsEmpty()) return;
+	CString Eventdt;
+	if(UIevent.Lookup(wParam, Eventdt))
+	{
+		UINT EventType=0;
+		vector<CString> eventToken;
+		CTypeChangHelp::FirstTokenize(Eventdt.GetBuffer(0), eventToken);
+		CTypeChangHelp::stringtoUINT(eventToken[0], EventType);
+		switch (EventType)
+		{
+		case 2:
+			{
+				UINT Tagid=0;
+				UINT delaytime=0;
+				vector<CString> TagToken;
+				CTypeChangHelp::Tokenize(eventToken[1].GetBuffer(0), TagToken);
+				CTypeChangHelp::stringtoUINT(TagToken[0], Tagid);
+				CTypeChangHelp::stringtoUINT(TagToken[1], delaytime);
+				if(P2PServerDelayMode(delaytime))
+				{
+					TaggingId = Tagid;
+					if(TagToken[1].Compare(_T("00")))	
+					{
+						HtmlDlg[strTabActive]->CallJSripte(TagToken[2]);
+					}
+				}
+			}break;
 		}
 	}
 }
@@ -802,6 +870,14 @@ void CMainGdiDlg::HtmlTagResetMsg(WPARAM wParam, LPARAM lParam)
 			//테그를 읽어가지 못하게 하기 위해서
 			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("device event message PollingStop"));
 			AQDevice.PollingStop();
+		}break;
+	case 6:
+		{
+			//Server Mode 재 세팅
+			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("delay p2pserver call"));
+			UINT htmlid = HtmlDlg[strTabActive]->HtmlActivePageid();
+			SendMessage(hWnd, WM_P2PCOMPLETMESSAGE, htmlid,(LPARAM) NULL);
+			
 		}break;
 	}
 }
@@ -1064,6 +1140,14 @@ DWORD  CMainGdiDlg::CardEventMessage(AQEventCardKind::Enum cardkind, byte* event
 		{
 			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("LicenseError"));
 		}break;
+	case AQEventCardKind::DelayConnectSuccess:
+		{
+			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("DelayConnectSuccess"));
+		}break;
+	case AQEventCardKind::DelayConnectFailed:
+		{
+			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("DelayConnectFailed"));
+		}break;
 	}
 	return 0;
 }
@@ -1181,6 +1265,14 @@ DWORD  CMainGdiDlg::ReaderEventMessage(AQEventReaderKind::Enum readkind, byte* e
 		{
 			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("TargetEventLost(Taget Lost)"));
 		}break;
+	case AQEventReaderKind::DelayConnectSuccess:
+		{
+			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("DelayConnectSuccess"));
+		}break;
+	case AQEventReaderKind::DelayConnectFailed:
+		{
+			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("DelayConnectFailed"));
+		}break;
 	}
 	return 0;
 }
@@ -1270,6 +1362,14 @@ DWORD  CMainGdiDlg::P2pEventMessage(AQEventP2PKind::Enum p2pkind, byte* eventdat
 	case AQEventP2PKind::Llcp_DeActivated:
 		{
 			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("Llcp_DeActivated(Taget Lost)"));
+		}break;
+	case AQEventP2PKind::DelayConnectSuccess:
+		{
+			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("DelayConnectSuccess"));
+		}break;
+	case AQEventP2PKind::DelayConnectFailed:
+		{
+			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("DelayConnectFailed"));
 		}break;
 	}
 	return 0;
@@ -1426,6 +1526,35 @@ BOOL CMainGdiDlg::P2PServerMode()
 	default:
 		{
 			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("P2P Server Fail"));
+		}break;
+	}
+	return b;
+}
+//--------------------------------------------------------------
+//|
+//|
+//|
+//---------------------------------------------------------------
+BOOL CMainGdiDlg::P2PServerDelayMode(int tm)
+{
+	BOOL b = FALSE;
+	if(bAQStart!=AQErrorCode::Any_Ok)
+	{
+		if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("Not NFC"));
+		return b;
+	}
+	//Call back Function Setting
+	AQErrorCode::Enum ErrCheck = AQDevice.AQNfcDelayP2PServer(P2pEventFunc,AQPollingP2PType::P2P_All, tm);
+	switch(ErrCheck)
+	{
+	case AQErrorCode::Any_Ok:
+		{
+			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("Delay P2p Server Call OK"));
+			b = TRUE;
+		}break;
+	default:
+		{
+			if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("Delay P2P Server Call Fail"));
 		}break;
 	}
 	return b;

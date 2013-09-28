@@ -140,6 +140,8 @@ void CHtmlViewDlg::OnBeforeNavigate(LPDISPATCH pDisp, LPCTSTR szUrl)
 	// your code is here.
 	//출력
 	if(CDebugDlg::Obj) CDebugDlg::Obj->Write(_T("OnBeforeNavigate"));
+	//Polling Start 상태 경우를 생각해서 Polling Stop를 호출한다
+	GetParent().PostMessage(WM_HTMLTAGRESETMESSAGE, 4,(LPARAM)NULL);
 }
 void CHtmlViewDlg::OnNavigateComplete(LPDISPATCH pDisp, LPCTSTR szUrl)
 {
@@ -563,7 +565,7 @@ void CHtmlViewDlg::OnSelectCoupon(VARIANT* para1, VARIANT* para2, VARIANT* para3
 		//출력
 		CString str = _T("JavaScriptCallData:");
 		if(CDebugDlg::Obj) CDebugDlg::Obj->Write(str+strv);
-		GetParent().SendMessage(WM_HTMLTAGWRITEMESSAGE, PageEvent[_T("coupon.html")],(LPARAM) strv.GetBuffer(0));
+		GetParent().SendMessage(WM_HTMLTAGWRITEMESSAGE, PageEvent[ActiveURL],(LPARAM) strv.GetBuffer(0));
 	}
 	// 	if (para2!=NULL)
 	// 	{
@@ -599,7 +601,7 @@ void CHtmlViewDlg::OnMoveChange(VARIANT* para1, VARIANT* para2, VARIANT* para3)
 		//출력
 		CString str = _T("JavaScriptCallData:");
 		if(CDebugDlg::Obj) CDebugDlg::Obj->Write(str+strv);
-		GetParent().SendMessage(WM_HTMLTAGWRITEMESSAGE, PageEvent[_T("movie.html")], (LPARAM) strv.GetBuffer(0));
+		GetParent().SendMessage(WM_HTMLTAGWRITEMESSAGE, PageEvent[ActiveURL], (LPARAM) strv.GetBuffer(0));
 	}
 // 	if (para2!=NULL)
 // 	{
@@ -635,7 +637,7 @@ void CHtmlViewDlg::OnMultiCoupon(VARIANT* para1, VARIANT* para2, VARIANT* para3)
 		//출력
 		CString str = _T("JavaScriptCallData:");
 		if(CDebugDlg::Obj) CDebugDlg::Obj->Write(str+strv);
-		GetParent().SendMessage(WM_HTMLTAGWRITEMESSAGE, PageEvent[_T("multicoupon.html")], (LPARAM) strv.GetBuffer(0));
+		GetParent().SendMessage(WM_HTMLTAGWRITEMESSAGE, PageEvent[ActiveURL], (LPARAM) strv.GetBuffer(0));
 	}
 // 	if (para2!=NULL)
 // 	{
@@ -834,6 +836,19 @@ void CHtmlViewDlg::CallJSripte(CString callfunc)
 CString CHtmlViewDlg::HtmlActivePageName()
 {
 	return ActiveURL;
+}
+//--------------------------------------------------------------
+//|
+//|
+//|
+//---------------------------------------------------------------
+UINT CHtmlViewDlg::HtmlActivePageid()
+{
+	if(PageEvent.Lookup(ActiveURL))
+	{
+		return PageEvent[ActiveURL];
+	}
+	return 0;
 }
 //--------------------------------------------------------------
 //|

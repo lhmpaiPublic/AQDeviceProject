@@ -183,6 +183,7 @@ private:
 	type_AQDeviceNFCDataP2PServer mp_AQDeviceNFCDataP2PServer;
 
 	FARPROC GetProcAddressFunc(LPCTSTR lpProcName);
+	void DebugEditCall(CString str);
 public:
 	//생성자
 	CAQdeviceCmd(void);
@@ -314,6 +315,28 @@ private:
 public:
 	//Firmware Update 세팅 함수
 	AQErrorCode::Enum SetFirmwareUpdateMode(FIRMWAREUPDATEEVENTFUNC_ROUTINE _firmwareupdatefunc, char* filename, int filenamelen);
+private:
+	//P2P Mode Server Delay Setting
+	typedef AQErrorCode::Enum (WINAPI *type_AQNfcDelayP2PServer)(P2PEVENTFUNC_ROUTINE , byte , int );
+	type_AQNfcDelayP2PServer mp_AQNfcDelayP2PServer;
+	//P2P Mode Client Delay Setting
+	typedef AQErrorCode::Enum (WINAPI *type_AQNfcDelayP2PClient)(char* , int , P2PEVENTFUNC_ROUTINE , byte , int );
+	type_AQNfcDelayP2PClient mp_AQNfcDelayP2PClient;
+	//Card Mode Delay Setting
+	typedef AQErrorCode::Enum (WINAPI *type_AQNfcDelayCard)(char* , int , CARDEVENTFUNC_ROUTINE , byte , int );
+	type_AQNfcDelayCard mp_AQNfcDelayCard;
+	//Reader Mode Delay Setting
+	typedef AQErrorCode::Enum (WINAPI *type_AQNfcDelayReader)(READEREVENTFUNC_ROUTINE , byte , int );
+	type_AQNfcDelayReader mp_AQNfcDelayReader;
+public:
+	//P2P Server Delay Setting
+	AQErrorCode::Enum AQNfcDelayP2PServer(P2PEVENTFUNC_ROUTINE _p2pfunc, byte p2ptype, int delay);
+	//P2P Client Delay Setting
+	AQErrorCode::Enum AQNfcDelayP2PClient(char* strData, int maxbuflen, P2PEVENTFUNC_ROUTINE _p2pfunc, byte p2ptype, int delay);
+	//P2P Card Delay Setting
+	AQErrorCode::Enum AQNfcDelayCard(char* strData, int maxbuflen, CARDEVENTFUNC_ROUTINE _cardfunc, byte cardtype, int delay);
+	//P2P Reader Delay Setting
+	AQErrorCode::Enum AQNfcDelayReader(READEREVENTFUNC_ROUTINE _readerfunc, byte readertype, int delay);
 };
 #ifdef __cplusplus
 	}

@@ -73,7 +73,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile="$(OutDir)\..\..\AQDidShow\AQDidShow.exe"
+				OutputFile="$(OutDir)\..\..\Singapore\Singapore.exe"
 				LinkIncremental="2"
 				GenerateDebugInformation="true"
 				SubSystem="2"
@@ -1359,6 +1359,34 @@
 				>
 				<File
 					RelativePath=".\HttpClient\HttpApi.cpp"
+					>
+				</File>
+			</Filter>
+		</Filter>
+		<Filter
+			Name="ZipUtil"
+			>
+			<Filter
+				Name="Header Files"
+				>
+				<File
+					RelativePath=".\ZipUtil\unzip.h"
+					>
+				</File>
+				<File
+					RelativePath=".\ZipUtil\zip.h"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="Source Files"
+				>
+				<File
+					RelativePath=".\ZipUtil\unzip.cpp"
+					>
+				</File>
+				<File
+					RelativePath=".\ZipUtil\zip.cpp"
 					>
 				</File>
 			</Filter>

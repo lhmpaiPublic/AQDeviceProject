@@ -72,6 +72,7 @@ namespace AQErrorCode
 		Any_E_NotSerialPort=0xF3,
 		Any_E_NotLoadLib=0xF4,
 		Any_E_UrlCheck=0xF5,
+		Any_E_SoftReset=0xF6,
 		Any_FWUpdateReady=0xFA,
 		Any_E_FWUpdate=0xFB,
 		Any_E_NotPolling=0xFC,
@@ -150,7 +151,9 @@ namespace AQEventReaderKind
 	//NFC ReaderMode Event Kind
 	enum Enum{
 		TargetDiscovered = 0x10,
-		TargetEventLost = 0x11
+		TargetEventLost = 0x11,
+		DelayConnectSuccess = 0xF0,
+		DelayConnectFailed = 0xF1
 	};
 }
 //NFC P2PMode Event Kind
@@ -163,7 +166,9 @@ namespace AQEventP2PKind
 		NfcReciveData=0x12,
 		NfcNppData=0x13,
 		Llcp_Activated=0x14,
-		Llcp_DeActivated=0x15
+		Llcp_DeActivated=0x15,
+		DelayConnectSuccess = 0xF0,
+		DelayConnectFailed = 0xF1
 	};
 }
 //NFC CardMode Event Kind
@@ -176,7 +181,9 @@ namespace AQEventCardKind
 		CardActivated = 0x13,
 		FieldOff = 0x14,
 		Transaction = 0x15,
-		LicenseError = 0x20
+		LicenseError = 0x20,
+		DelayConnectSuccess = 0xF0,
+		DelayConnectFailed = 0xF1
 	};
 }
 //Nfc Header index

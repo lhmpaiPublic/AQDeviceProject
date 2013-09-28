@@ -156,6 +156,8 @@ private:
 	//
 	//
 	BOOL initAQNafcModeul( LPCTSTR dlllib, BOOL bResetDll=FALSE);
+	//P2P Complet Message
+	void P2PCompletEventMsg(WPARAM wParam, LPARAM lParam);
 public:
 	//======================================================//
 	//			일반 함수
@@ -206,6 +208,8 @@ public:
 	BOOL P2PClientModeTagWrite(CString strMsg);
 	//
 	BOOL P2PServerMode();
+	//
+	BOOL P2PServerDelayMode(int tm);
 	//
 	BOOL ReaderModeAtypeMode();
 	//

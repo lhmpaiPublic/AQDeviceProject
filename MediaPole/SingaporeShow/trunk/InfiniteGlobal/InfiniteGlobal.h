@@ -34,6 +34,8 @@
 #define WM_HTMLTAGWRITEMESSAGE WM_USER + 41
 //html Tag 초기화 이벤트 메시지
 #define WM_HTMLTAGRESETMESSAGE WM_USER + 42
+//html P2P Server Mode 이벤트 메시지
+#define WM_P2PCOMPLETMESSAGE WM_USER + 43
 
 //
 #define WM_IPCATOM WM_APP + 11

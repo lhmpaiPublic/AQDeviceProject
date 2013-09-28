@@ -160,7 +160,7 @@ using namespace std;
 //
 #include "HtmlViewDlg/HtmlViewDlg.h"
 
-#import "c:/windows/system32/macromed/Flash/Flash32_11_5_502_110.ocx"
+#import "c:/windows/system32/macromed/Flash/Flash32_11_7_700_169.ocx"
 using ShockwaveFlashObjects::IShockwaveFlash;
 
 #include "Flash/ScopeGuard.h"
@@ -169,6 +169,9 @@ using ShockwaveFlashObjects::IShockwaveFlash;
 #include "Flash/FlashconAxWindow_WTL.h"
 
 #include "DebugDlg/DebugDlg.h"
+
+#include "ZipUtil/unzip.h"
+#include "ZipUtil/zip.h"
 
 
 #if defined _M_IX86

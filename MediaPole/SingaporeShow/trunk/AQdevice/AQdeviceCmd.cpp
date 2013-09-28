@@ -62,7 +62,11 @@ mp_SERIALNumberWrite(NULL),
 mp_SERIALNumberRead(NULL),
 mp_AQDeviceNFCDataCardWrite(NULL),
 mp_AQDeviceNFCDataP2PWrite(NULL),
-mp_AQDeviceNFCDataP2PServer(NULL)
+mp_AQDeviceNFCDataP2PServer(NULL),
+mp_AQNfcDelayP2PServer(NULL),
+mp_AQNfcDelayP2PClient(NULL),
+mp_AQNfcDelayCard(NULL),
+mp_AQNfcDelayReader(NULL)
 {
 }
 //--------------------------------------------------------------
@@ -143,6 +147,10 @@ void CAQdeviceCmd::Release(void)
 	mp_AQDeviceNFCDataCardWrite=NULL;
 	mp_AQDeviceNFCDataP2PWrite=NULL;
 	mp_AQDeviceNFCDataP2PServer=NULL;
+	mp_AQNfcDelayP2PServer=NULL;
+	mp_AQNfcDelayP2PClient=NULL;
+	mp_AQNfcDelayCard=NULL;
+	mp_AQNfcDelayReader=NULL;
 }
 //--------------------------------------------------------------
 //|
@@ -1173,4 +1181,94 @@ AQErrorCode::Enum  CAQdeviceCmd::AQDeviceNFCDataP2PServer(P2PEVENTFUNC_ROUTINE _
 	if(mp_AQDeviceNFCDataP2PServer)
 		return mp_AQDeviceNFCDataP2PServer(_p2pfunc, p2ptype);
 	return  AQErrorCode::Any_E_NotLoadLib;
+}
+//--------------------------------------------------------------
+//|
+//|
+//|
+//---------------------------------------------------------------
+AQErrorCode::Enum  CAQdeviceCmd::AQNfcDelayP2PServer(P2PEVENTFUNC_ROUTINE _p2pfunc, byte p2ptype, int delay)
+{
+	if(mp_AQNfcDelayP2PServer==NULL && bLoadModule)
+	{
+		if( m_module )
+		{		
+			mp_AQNfcDelayP2PServer = (type_AQNfcDelayP2PServer) GetProcAddressFunc("AQNfcDelayP2PServer");
+		}
+	}
+	if(mp_AQNfcDelayP2PServer)
+		return mp_AQNfcDelayP2PServer(_p2pfunc, p2ptype, delay);
+	return  AQErrorCode::Any_E_NotLoadLib;
+}
+//--------------------------------------------------------------
+//|
+//|
+//|
+//---------------------------------------------------------------
+AQErrorCode::Enum  CAQdeviceCmd::AQNfcDelayP2PClient(char* strData, int maxbuflen, P2PEVENTFUNC_ROUTINE _p2pfunc, byte p2ptype, int delay)
+{
+	if(mp_AQNfcDelayP2PClient==NULL && bLoadModule)
+	{
+		if( m_module )
+		{		
+			mp_AQNfcDelayP2PClient = (type_AQNfcDelayP2PClient) GetProcAddressFunc("AQNfcDelayP2PClient");
+		}
+	}
+	if(mp_AQNfcDelayP2PClient)
+		return mp_AQNfcDelayP2PClient(strData, maxbuflen, _p2pfunc, p2ptype, delay);
+	return  AQErrorCode::Any_E_NotLoadLib;
+}
+//--------------------------------------------------------------
+//|
+//|
+//|
+//---------------------------------------------------------------
+AQErrorCode::Enum  CAQdeviceCmd::AQNfcDelayCard(char* strData, int maxbuflen, CARDEVENTFUNC_ROUTINE _cardfunc, byte cardtype, int delay)
+{
+	if(mp_AQNfcDelayCard==NULL && bLoadModule)
+	{
+		if( m_module )
+		{		
+			mp_AQNfcDelayCard = (type_AQNfcDelayCard) GetProcAddressFunc("AQNfcDelayCard");
+		}
+	}
+	if(mp_AQNfcDelayCard)
+		return mp_AQNfcDelayCard(strData, maxbuflen, _cardfunc, cardtype, delay);
+	return  AQErrorCode::Any_E_NotLoadLib;
+}
+//--------------------------------------------------------------
+//|
+//|
+//|
+//---------------------------------------------------------------
+AQErrorCode::Enum  CAQdeviceCmd::AQNfcDelayReader(READEREVENTFUNC_ROUTINE _readerfunc, byte readertype, int delay)
+{
+	if(mp_AQNfcDelayReader==NULL && bLoadModule)
+	{
+		if( m_module )
+		{		
+			mp_AQNfcDelayReader = (type_AQNfcDelayReader) GetProcAddressFunc("AQNfcDelayReader");
+		}
+	}
+	if(mp_AQNfcDelayReader)
+		return mp_AQNfcDelayReader(_readerfunc, readertype, delay);
+	return  AQErrorCode::Any_E_NotLoadLib;
+}
+//--------------------------------------------------------------
+//|
+//| //
+//|
+//---------------------------------------------------------------
+void CAQdeviceCmd::DebugEditCall(CString str)
+{
+#if DEBUGVIEWER
+#ifdef WM_COMMANDDEBUGSTRING
+	UINT len = str.GetLength();
+	byte* data = new byte[len+5];
+	ZeroMemory(data, len+5);
+	memcpy(&data[0], &len, 4);
+	memcpy(&data[4], str.GetBuffer(), len);
+	PostMessage(hWndp, WM_COMMANDDEBUGSTRING,0,(LPARAM)data);
+#endif //#ifdef WM_COMMANDDEBUGSTRING
+#endif//DEBUGVIEWER
 }
