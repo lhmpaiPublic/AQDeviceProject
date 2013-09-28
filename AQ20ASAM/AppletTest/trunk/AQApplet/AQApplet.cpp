@@ -25,6 +25,20 @@ AppletName(_T(""))
 	//
 	memset(CapfileKind, 0, MAX_APPLETDATA);
 	CapfileKindlen=0;
+	//
+	bPutData=FALSE;
+	//
+	memset(SerialNumber, 0, MAX_PATH);
+	SerialNumberlen=0;
+	//
+	memset(LicenseCount, 0, MAX_PATH);
+	LicenseCountlen=0;
+	//
+	memset(LicenseDate, 0, MAX_PATH);
+	LicenseDatelen=0;
+	//
+	AppletSeparator=0;
+	AppletSeparatorlen=0;
 }
 //--------------------------------------------------------------
 //|
@@ -628,7 +642,120 @@ BOOL CAQApplet::GetAppletData(byte Appletkind, byte* appletcmd, int& appletcmdle
 	return b;
 }
 //
-BOOL CAQApplet::PutAppletData(byte Appletkind, byte* appletcmd, int& appletcmdlen, byte* Data)
+int CAQApplet::AppletInfoData(byte Appletkind, byte* appletdata, int appletdatalen)
+{
+	int len = 0;
+	switch(Appletkind)
+	{
+		//시리얼 번호 정보
+	case 0x01:
+		{
+			if(appletdatalen>=0x14)
+			{
+				memcpy(&SerialNumber[0], &appletdata[0], 0x14);
+				SerialNumberlen=0x14;
+				len = SerialNumberlen;
+			}
+		}break;
+		//라이선스 카운트 정보
+	case 0x02:
+		{
+			if(appletdatalen>=0x04)
+			{
+				memcpy(&LicenseCount[0], &appletdata[0], 0x04);
+				LicenseCountlen=0x04;
+				len = LicenseCountlen;
+			}
+		}break;
+		//유효기간 정보
+	case 0x03:
+		{
+			if(appletdatalen>=0x08)
+			{
+				memcpy(&LicenseDate[0], &appletdata[0], 0x08);
+				LicenseDatelen=0x08;
+				len = LicenseDatelen;
+			}
+		}break;
+		//라이선스 정보
+	case 0x04:
+		{
+			if(appletdatalen>=0x01)
+			{
+				AppletSeparator=appletdata[0];
+				AppletSeparatorlen=0x01;
+				len = AppletSeparatorlen;
+			}
+		}break;
+	case 0x10:
+		{
+			if(SerialNumberlen&&LicenseCountlen&&LicenseDatelen&&AppletSeparatorlen)
+			{
+				len = SerialNumberlen+LicenseCountlen+LicenseDatelen+AppletSeparatorlen;
+			}
+		}break;
+	}
+	return len;
+}
+//
+BOOL CAQApplet::PutAppletData(byte Appletkind, byte* appletcmd, int& appletcmdlen)
+{
+	BOOL b=FALSE;
+	memset(appletcmd, 0, appletcmdlen);
+	appletcmdlen=0;
+	appletcmd[appletcmdlen++]=0x00;
+	appletcmd[appletcmdlen++]=0xDA;
+	appletcmd[appletcmdlen++]=Appletkind;
+	appletcmd[appletcmdlen++]=0x00;
+	switch(Appletkind)
+	{
+		//시리얼 번호 정보
+	case 0x01:
+		{
+			if(SerialNumberlen==0x14)
+			{
+				appletcmd[appletcmdlen++]=0x14;
+				memcpy(&appletcmd[appletcmdlen], &SerialNumber[0], 0x14);
+				appletcmdlen+=0x14;
+				b=TRUE;
+			}
+		}break;
+		//라이선스 카운트 정보
+	case 0x02:
+		{
+			if(LicenseCountlen==0x04)
+			{
+				appletcmd[appletcmdlen++]=0x04;
+				memcpy(&appletcmd[appletcmdlen], &LicenseCount[0], 0x04);
+				appletcmdlen+=0x04;
+				b=TRUE;
+			}
+		}break;
+		//유효기간 정보
+	case 0x03:
+		{
+			if(LicenseDatelen==0x08)
+			{
+				appletcmd[appletcmdlen++]=0x08;
+				memcpy(&appletcmd[appletcmdlen], &LicenseDate[0], 0x08);
+				appletcmdlen+=0x08;
+				b=TRUE;
+			}
+		}break;
+		//라이선스 정보
+	case 0x04:
+		{
+			if(AppletSeparatorlen)
+			{
+				appletcmd[appletcmdlen++]=0x01;
+				appletcmd[appletcmdlen++]=AppletSeparator;
+				b=TRUE;
+			}
+		}break;
+	}
+	return b;
+}
+BOOL CAQApplet::PutAppletDefultData(byte Appletkind, byte* appletcmd, int& appletcmdlen)
 {
 	BOOL b=FALSE;
 	memset(appletcmd, 0, appletcmdlen);
@@ -643,7 +770,8 @@ BOOL CAQApplet::PutAppletData(byte Appletkind, byte* appletcmd, int& appletcmdle
 	case 0x01:
 		{
 			appletcmd[appletcmdlen++]=0x14;
-			memcpy(&appletcmd[appletcmdlen], &Data[0], 0x14);
+			byte data[]={0x41, 0x30, 0x41, 0x30, 0x30, 0x31, 0x31, 0x33, 0x30, 0x37, 0x30, 0x33, 0x30, 0x30, 0x32, 0x33, 0x37, 0x35, 0x37, 0x34};
+			memcpy(&appletcmd[appletcmdlen], &data[0], 0x14);
 			appletcmdlen+=0x14;
 			b=TRUE;
 		}break;
@@ -651,7 +779,8 @@ BOOL CAQApplet::PutAppletData(byte Appletkind, byte* appletcmd, int& appletcmdle
 	case 0x02:
 		{
 			appletcmd[appletcmdlen++]=0x04;
-			memcpy(&appletcmd[appletcmdlen], &Data[0], 0x04);
+			byte data[]={0x7F, 0xFF, 0xFE, 0x63};
+			memcpy(&appletcmd[appletcmdlen], &data[0], 0x04);
 			appletcmdlen+=0x04;
 			b=TRUE;
 		}break;
@@ -659,7 +788,8 @@ BOOL CAQApplet::PutAppletData(byte Appletkind, byte* appletcmd, int& appletcmdle
 	case 0x03:
 		{
 			appletcmd[appletcmdlen++]=0x08;
-			memcpy(&appletcmd[appletcmdlen], &Data[0], 0x08);
+			byte data[]={0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+			memcpy(&appletcmd[appletcmdlen], &data[0], 0x08);
 			appletcmdlen+=0x08;
 			b=TRUE;
 		}break;
@@ -667,9 +797,27 @@ BOOL CAQApplet::PutAppletData(byte Appletkind, byte* appletcmd, int& appletcmdle
 	case 0x04:
 		{
 			appletcmd[appletcmdlen++]=0x01;
-			appletcmd[appletcmdlen++]=Data[0];
+			appletcmd[appletcmdlen++]=0x4C;
 			b=TRUE;
 		}break;
 	}
+	return b;
+}
+//
+BOOL CAQApplet::AQAppletPinCertification(byte* pin, int& pinlen)
+{
+	BOOL b= FALSE;
+	memset(pin, 0, pinlen);
+	pinlen=0;
+	pin[pinlen++]=0x00;
+	pin[pinlen++]=0x20;
+	pin[pinlen++]=0x00;
+	pin[pinlen++]=0x00;
+	pin[pinlen++]=0x04;
+	pin[pinlen++]=0x30;
+	pin[pinlen++]=0x30;
+	pin[pinlen++]=0x30;
+	pin[pinlen++]=0x30;
+	b=TRUE;
 	return b;
 }

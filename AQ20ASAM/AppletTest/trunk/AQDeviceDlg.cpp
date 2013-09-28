@@ -44,6 +44,7 @@ BEGIN_MESSAGE_MAP(CAQDeviceDlg, CDialog)
 	ON_BN_CLICKED(IDC_APPLETDELETE, &CAQDeviceDlg::OnBnClickedAppletdelete)
 	ON_BN_CLICKED(IDC_APPLETSELECT, &CAQDeviceDlg::OnBnClickedAppletselect)
 	ON_BN_CLICKED(IDC_AQSERIAL, &CAQDeviceDlg::OnBnClickedAqserial)
+	ON_BN_CLICKED(IDC_AQSERIALPUT, &CAQDeviceDlg::OnBnClickedAqserialput)
 END_MESSAGE_MAP()
 
 
@@ -1160,24 +1161,32 @@ void CAQDeviceDlg::OnBnClickedAppletdivide()
 void CAQDeviceDlg::OnBnClickedFirstcmd()
 {
 	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
-	if(AQDevice.ISO7816Open(4)==AQErrorCode::Any_Ok)
+	if(GetAQAppletData())
 	{
-		byte sendData[MAX_COMMANDDATA];
-		int  sendDatalen=MAX_COMMANDDATA;
-		byte RespData[MAX_COMMANDDATA];
-		int  RespDatalen=MAX_COMMANDDATA;
-		appletIssue.GetIssueState(sendData, sendDatalen);
-		if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen))
+		TransferMessage(_T("Applet Data Read 성공"));
+		if(AQDevice.ISO7816Open(4)==AQErrorCode::Any_Ok)
 		{
-			if(InitExternalAuth())
+			byte sendData[MAX_COMMANDDATA];
+			int  sendDatalen=MAX_COMMANDDATA;
+			byte RespData[MAX_COMMANDDATA];
+			int  RespDatalen=MAX_COMMANDDATA;
+			appletIssue.GetIssueState(sendData, sendDatalen);
+			if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen))
 			{
-				if(AppletIssue())
+				if(InitExternalAuth())
 				{
-					TransferMessage(_T("Applet Update Succes"));
+					if(AppletIssue())
+					{
+						TransferMessage(_T("Applet Update Succes"));
+					}
 				}
 			}
+			AQDevice.ISO7816Close();
 		}
-		AQDevice.ISO7816Close();
+		if(PutAQAppletData())
+		{
+			TransferMessage(_T("Applet Data Write 성공"));
+		}
 	}
 	//InitExternalAuthTest();
 }
@@ -1260,28 +1269,18 @@ BOOL CAQDeviceDlg::InitExternalAuth()
 //
 BOOL CAQDeviceDlg::AppletIssue()
 {
-	if(appletIssue.initAQApplet(_T("lic.cap"))==FALSE)
-	{
-		return FALSE;
-	}
 	byte sendData[MAX_COMMANDDATA];
 	int  sendDatalen=MAX_COMMANDDATA;
 	byte RespData[MAX_COMMANDDATA];
 	int  RespDatalen=MAX_COMMANDDATA;
-	if(appletIssue.AppletSelect(sendData, sendDatalen))
+
+	sendDatalen=MAX_COMMANDDATA;
+	if(appletIssue.GetAppletDeleteData(sendData, sendDatalen))
 	{
 		TransferMessage(sendData, sendDatalen);
-		if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen))
+		if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen)==FALSE)
 		{
-			sendDatalen=MAX_COMMANDDATA;
-			if(appletIssue.GetAppletDeleteData(sendData, sendDatalen))
-			{
-				TransferMessage(sendData, sendDatalen);
-				if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen)==FALSE)
-				{
-					return FALSE;
-				}
-			}
+			return FALSE;
 		}
 	}
 	sendDatalen=MAX_COMMANDDATA;
@@ -1374,6 +1373,19 @@ void CAQDeviceDlg::OnBnClickedAppletselect()
 void CAQDeviceDlg::OnBnClickedAqserial()
 {
 	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
+
+	if(GetAQAppletData())
+	{
+		TransferMessage(_T("Applet Data Read 성공"));
+	}
+}
+BOOL CAQDeviceDlg::GetAQAppletData()
+{
+	BOOL b=FALSE;
+	if(appletIssue.initAQApplet(_T("lic.cap"))==FALSE)
+	{
+		return b;
+	}
 	if(AQDevice.ISO7816Open(4)==AQErrorCode::Any_Ok)
 	{
 		byte sendData[MAX_COMMANDDATA];
@@ -1392,9 +1404,20 @@ void CAQDeviceDlg::OnBnClickedAqserial()
 					TransferMessage(_T("시리얼번호"));
 					if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen))
 					{
-						TransferMessage(RespData, RespDatalen);
+						int datalen = appletIssue.AppletInfoData(0x01, &RespData[1], RespDatalen-1);
+						if(datalen)
+						{
+							TransferMessage(&RespData[1], datalen);
+							b=TRUE;
+						}
 					}
 				}
+				if(b==FALSE)
+				{
+					AQDevice.ISO7816Close();
+					return b;
+				}
+				b=FALSE;
 				sendDatalen=MAX_COMMANDDATA;
 				if(appletIssue.GetAppletData(0x02, sendData, sendDatalen))
 				{
@@ -1402,9 +1425,20 @@ void CAQDeviceDlg::OnBnClickedAqserial()
 					TransferMessage(_T("라이선스 카운트"));
 					if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen))
 					{
-						TransferMessage(RespData, RespDatalen);
+						int datalen = appletIssue.AppletInfoData(0x02, &RespData[1], RespDatalen-1);
+						if(datalen)
+						{
+							TransferMessage(&RespData[1], datalen);
+							b=TRUE;
+						}
 					}
 				}
+				if(b==FALSE)
+				{
+					AQDevice.ISO7816Close();
+					return b;
+				}
+				b=FALSE;
 				sendDatalen=MAX_COMMANDDATA;
 				if(appletIssue.GetAppletData(0x03, sendData, sendDatalen))
 				{
@@ -1412,9 +1446,20 @@ void CAQDeviceDlg::OnBnClickedAqserial()
 					TransferMessage(_T("라이선스 기간"));
 					if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen))
 					{
-						TransferMessage(RespData, RespDatalen);
+						int datalen = appletIssue.AppletInfoData(0x03, &RespData[1], RespDatalen-1);
+						if(datalen)
+						{
+							TransferMessage(&RespData[1], datalen);
+							b=TRUE;
+						}
 					}
 				}
+				if(b==FALSE)
+				{
+					AQDevice.ISO7816Close();
+					return b;
+				}
+				b=FALSE;
 				sendDatalen=MAX_COMMANDDATA;
 				if(appletIssue.GetAppletData(0x04, sendData, sendDatalen))
 				{
@@ -1422,13 +1467,115 @@ void CAQDeviceDlg::OnBnClickedAqserial()
 					TransferMessage(_T("라이선스 구분자"));
 					if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen))
 					{
-						TransferMessage(RespData, RespDatalen);
+						int datalen = appletIssue.AppletInfoData(0x04, &RespData[1], RespDatalen-1);
+						if(datalen)
+						{
+							TransferMessage(&RespData[1], datalen);
+							b=TRUE;
+						}
 					}
 				}
 			}
 		}
 		AQDevice.ISO7816Close();
 	}
+	return b;
+}
+void CAQDeviceDlg::OnBnClickedAqserialput()
+{
+	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
+	if(PutAQAppletData())
+	{
+		TransferMessage(_T("Applet Data Write 성공"));
+	}
+}
+BOOL CAQDeviceDlg::PutAQAppletData()
+{
+	BOOL b=FALSE;
+	byte sendData[MAX_COMMANDDATA];
+	int  sendDatalen=MAX_COMMANDDATA;
+	byte RespData[MAX_COMMANDDATA];
+	int  RespDatalen=MAX_COMMANDDATA;
+	if(appletIssue.AppletSelect(sendData, sendDatalen))
+	{
+		TransferMessage(sendData, sendDatalen);
+		if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen))
+		{
+			sendDatalen=MAX_COMMANDDATA;
+			if(appletIssue.AQAppletPinCertification(sendData, sendDatalen))
+			{
+				if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen))
+				{
+					TransferMessage(RespData, RespDatalen);
+					TransferMessage(_T("Applet Pin 인증"));
+					sendDatalen=MAX_COMMANDDATA;
+					if(appletIssue.PutAppletData(0x01, sendData, sendDatalen))
+					{
+						TransferMessage(sendData, sendDatalen);
+						TransferMessage(_T("시리얼번호"));
+						if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen))
+						{
+							TransferMessage(RespData, RespDatalen);
+							b=TRUE;
+						}
+					}
+					if(b==FALSE)
+					{
+						AQDevice.ISO7816Close();
+						return b;
+					}
+					b=FALSE;
+					sendDatalen=MAX_COMMANDDATA;
+					if(appletIssue.PutAppletData(0x02, sendData, sendDatalen))
+					{
+						TransferMessage(sendData, sendDatalen);
+						TransferMessage(_T("라이선스 카운트"));
+						if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen))
+						{
+							TransferMessage(RespData, RespDatalen);
+							b=TRUE;
+						}
+					}
+					if(b==FALSE)
+					{
+						AQDevice.ISO7816Close();
+						return b;
+					}
+					b=FALSE;
+					sendDatalen=MAX_COMMANDDATA;
+					if(appletIssue.PutAppletData(0x03, sendData, sendDatalen))
+					{
+						TransferMessage(sendData, sendDatalen);
+						TransferMessage(_T("라이선스 기간"));
+						if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen))
+						{
+							TransferMessage(RespData, RespDatalen);
+							b=TRUE;
+						}
+					}
+					if(b==FALSE)
+					{
+						AQDevice.ISO7816Close();
+						return b;
+					}
+					b=FALSE;
+					sendDatalen=MAX_COMMANDDATA;
+					if(appletIssue.PutAppletData(0x04, sendData, sendDatalen))
+					{
+						TransferMessage(sendData, sendDatalen);
+						TransferMessage(_T("라이선스 구분자"));
+						if(GetISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen))
+						{
+							TransferMessage(RespData, RespDatalen);
+							b=TRUE;
+						}
+					}
+				}
+			}
+		}
+		AQDevice.ISO7816Close();
+	}
+	return b;
 }
 void CAQDeviceDlg::TMoneyDataRead()
 {

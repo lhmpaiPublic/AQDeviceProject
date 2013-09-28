@@ -14,8 +14,9 @@
 #define IDC_APPLETDELETE                1018
 #define IDC_APPLETSELECT                1019
 #define IDC_APPLETREGISTER              1020
-#define IDC_FIRSTCMD2                   1021
 #define IDC_AQSERIAL                    1021
+#define IDC_AQSERIAL2                   1022
+#define IDC_AQSERIALPUT                 1022
 
 // Next default values for new objects
 // 

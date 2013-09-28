@@ -113,5 +113,10 @@ public:
 	afx_msg void OnBnClickedAppletselect();
 	afx_msg void OnBnClickedAqserial();
 	//
+	BOOL GetAQAppletData();
+	afx_msg void OnBnClickedAqserialput();
+	//
+	BOOL PutAQAppletData();
+	//
 	void TMoneyDataRead();
 };

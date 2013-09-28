@@ -26,6 +26,20 @@ private:
 	char CapfileKind[MAX_APPLETDATA];
 	int CapfileKindlen;
 	//
+	BOOL bPutData;
+	//
+	byte SerialNumber[MAX_PATH];
+	int SerialNumberlen;
+	//
+	byte LicenseCount[MAX_PATH];
+	int LicenseCountlen;
+	//
+	byte LicenseDate[MAX_PATH];
+	int LicenseDatelen;
+	//
+	byte AppletSeparator;
+	int AppletSeparatorlen;
+	//
 	int SessionKeyGeneration_SCP02(byte* szCardRandom, byte* szHostRandom, byte* szKey, byte* szResult);
 	//
 	int VOP_MAC(byte * Sv , byte * PBlock , byte * Key , int nNum );
@@ -65,6 +79,12 @@ public:
 	//
 	BOOL GetAppletData(byte Appletkind, byte* appletcmd, int& appletcmdlen);
 	//
-	BOOL PutAppletData(byte Appletkind, byte* appletcmd, int& appletcmdlen, byte* Data);
+	int AppletInfoData(byte Appletkind, byte* appletdata, int appletdatalen);
+	//
+	BOOL PutAppletData(byte Appletkind, byte* appletcmd, int& appletcmdlen);
+	//
+	BOOL PutAppletDefultData(byte Appletkind, byte* appletcmd, int& appletcmdlen);
+	//
+	BOOL AQAppletPinCertification(byte* pin, int& pinlen);
 };
 #endif// __AQAPPLET_74F736E25AB94b5dA789E4730F58F2A1_H__
