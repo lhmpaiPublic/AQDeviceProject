@@ -16,6 +16,7 @@ mp_PollingStop(NULL),
 mp_SESSIONClose(NULL),
 mp_AQDeviceVersion(NULL),
 mp_NfcApduCommand(NULL),
+mp_GetNfcApduCommand(NULL),
 mp_NDEFDataWrite(NULL),
 mp_NDEFDataRead(NULL),
 mp_JEWELTOPAZCmdResp(NULL),
@@ -23,6 +24,7 @@ mp_ISO15693CmdResp(NULL),
 mp_ISO7816Open(NULL),
 mp_ISO7816Close(NULL),
 mp_ISO7816CmdResp(NULL),
+mp_GetISO7816CmdResp(NULL),
 mp_NFCIp1Send(NULL),
 mp_NPPServer(NULL),
 mp_NPPClient(NULL),
@@ -102,6 +104,7 @@ void CAQdeviceCmd::Release(void)
 	mp_SESSIONClose=NULL;
 	mp_AQDeviceVersion=NULL;
 	mp_NfcApduCommand=NULL;
+	mp_GetNfcApduCommand=NULL;
 	mp_NDEFDataWrite=NULL;
 	mp_NDEFDataRead=NULL;
 	mp_JEWELTOPAZCmdResp=NULL;
@@ -109,6 +112,7 @@ void CAQdeviceCmd::Release(void)
 	mp_ISO7816Open=NULL;
 	mp_ISO7816Close=NULL;
 	mp_ISO7816CmdResp=NULL;
+	mp_GetISO7816CmdResp=NULL;
 	mp_NFCIp1Send=NULL;
 	mp_NPPServer=NULL;
 	mp_NPPClient=NULL;
@@ -430,6 +434,24 @@ AQErrorCode::Enum  CAQdeviceCmd::NfcApduCommand(byte* Apdudata, int len, byte* r
 }
 //--------------------------------------------------------------
 //|
+//|Apdu cmdresp(61üũ)
+//|
+//---------------------------------------------------------------
+AQErrorCode::Enum  CAQdeviceCmd::GetNfcApduCommand(byte* Apdudata, int len, byte* respdata, int& resplen)
+{
+	if(mp_GetNfcApduCommand==NULL && bLoadModule)
+	{
+		if( m_module )
+		{		
+			mp_GetNfcApduCommand = (type_GetNfcApduCommand) GetProcAddressFunc("GetNfcApduCommand");
+		}
+	}
+	if(mp_GetNfcApduCommand)
+		return mp_GetNfcApduCommand(Apdudata, len, respdata, resplen);
+	return  AQErrorCode::Any_E_Resp;
+}
+//--------------------------------------------------------------
+//|
 //|Ndef data Write
 //|
 //---------------------------------------------------------------
@@ -552,6 +574,24 @@ AQErrorCode::Enum  CAQdeviceCmd::ISO7816CmdResp(byte* cmddata, int len, byte* re
 	}
 	if(mp_ISO7816CmdResp)
 		return mp_ISO7816CmdResp(cmddata, len, respdata, resplen);
+	return  AQErrorCode::Any_E_Resp;
+}
+//--------------------------------------------------------------
+//|
+//|ISO 7816 APDU Command
+//|
+//---------------------------------------------------------------
+AQErrorCode::Enum  CAQdeviceCmd::GetISO7816CmdResp(byte* cmddata, int len, byte* respdata, int& resplen)
+{
+	if(mp_GetISO7816CmdResp==NULL && bLoadModule)
+	{
+		if( m_module )
+		{		
+			mp_GetISO7816CmdResp = (type_GetISO7816CmdResp) GetProcAddressFunc("GetISO7816CmdResp");
+		}
+	}
+	if(mp_GetISO7816CmdResp)
+		return mp_GetISO7816CmdResp(cmddata, len, respdata, resplen);
 	return  AQErrorCode::Any_E_Resp;
 }
 //--------------------------------------------------------------

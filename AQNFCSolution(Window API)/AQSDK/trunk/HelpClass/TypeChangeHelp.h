@@ -67,6 +67,8 @@ public:
 	//
 	static CString byteToHexbyteValue(byte* data, int len);
 	//
+	static CString byteToHexbyteValuespace(byte* data, int len);
+	//
 	static int  ChangeHexCord(CString data, BYTE* hex, int maxlen);
 
 	//string Long64·Î

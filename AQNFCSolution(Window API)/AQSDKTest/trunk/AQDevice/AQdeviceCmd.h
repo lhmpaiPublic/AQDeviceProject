@@ -37,6 +37,9 @@ private:
 	//APDU Command
 	typedef AQErrorCode::Enum (WINAPI *type_NfcApduCommand)(byte* , int , byte* , int&);
 	type_NfcApduCommand mp_NfcApduCommand;
+	//APDU Command(61 체크)
+	typedef AQErrorCode::Enum (WINAPI *type_GetNfcApduCommand)(byte* , int , byte* , int&);
+	type_GetNfcApduCommand mp_GetNfcApduCommand;
 	//Ndef Card Mode Write
 	typedef AQErrorCode::Enum (WINAPI *type_NDEFDataWrite)(byte* , int);
 	type_NDEFDataWrite mp_NDEFDataWrite;
@@ -58,6 +61,9 @@ private:
 	//ISO 7816 Apdu Command
 	typedef AQErrorCode::Enum (WINAPI *type_ISO7816CmdResp)(byte* , int , byte* , int&);
 	type_ISO7816CmdResp mp_ISO7816CmdResp;
+	//ISO 7816 Apdu Command(61 체크)
+	typedef AQErrorCode::Enum (WINAPI *type_GetISO7816CmdResp)(byte* , int , byte* , int&);
+	type_GetISO7816CmdResp mp_GetISO7816CmdResp;
 	//P2P IP1타입
 	typedef AQErrorCode::Enum (WINAPI *type_NFCIp1Send)(byte , byte* , int);
 	type_NFCIp1Send mp_NFCIp1Send;
@@ -224,6 +230,8 @@ public:
 	AQErrorCode::Enum  AQDeviceVersion(byte* version, int& resplen);
 	//Apdu cmdresp
 	AQErrorCode::Enum  NfcApduCommand(byte* Apdudata, int len, byte* respdata, int& resplen);
+	//Apdu cmdresp(61 체크)
+	AQErrorCode::Enum  GetNfcApduCommand(byte* Apdudata, int len, byte* respdata, int& resplen);
 	//Ndef data Write
 	AQErrorCode::Enum  NDEFDataWrite(byte* Ndefdata, int len);
 	//Ndef data Read
@@ -238,6 +246,8 @@ public:
 	AQErrorCode::Enum  ISO7816Close();
 	//ISO 7816 APDU Command
 	AQErrorCode::Enum  ISO7816CmdResp(byte* cmddata, int len, byte* respdata, int& resplen);
+	//ISO 7816 APDU Command(61 체크)
+	AQErrorCode::Enum  GetISO7816CmdResp(byte* cmddata, int len, byte* respdata, int& resplen);
 	//P2p 구현 함수
 	//Ip1타입 P2p
 	AQErrorCode::Enum  NFCIp1Send(byte mi, byte* _data, int len);

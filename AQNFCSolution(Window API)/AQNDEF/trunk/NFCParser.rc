@@ -53,8 +53,8 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 2013,619,11,1
- PRODUCTVERSION 2013,619,11,1
+ FILEVERSION 1,0,3,74
+ PRODUCTVERSION 1,0,3,74
  FILEFLAGSMASK 0x17L
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -70,13 +70,13 @@ BEGIN
         BLOCK "041204b0"
         BEGIN
             VALUE "CompanyName", "AQ Corporation"
-            VALUE "FileDescription", "AQNFCParser"
-            VALUE "FileVersion", "2013, 619, 11, 1"
+            VALUE "FileDescription", "AQNDEF"
+            VALUE "FileVersion", "1, 0, 3, 74"
             VALUE "InternalName", "AQdevice"
-            VALUE "LegalCopyright", "Copyright (C) 2012 hyunmu Lee"
+            VALUE "LegalCopyright", "Copyright ¨Ï by 2013 AQ Corporation. All rights reserved."
             VALUE "OriginalFilename", "NFCParser.dll"
-            VALUE "ProductName", "AQNFCParser"
-            VALUE "ProductVersion", "2013, 619, 11, 1"
+            VALUE "ProductName", "AQNDEF"
+            VALUE "ProductVersion", "1, 0, 3, 74"
         END
     END
     BLOCK "VarFileInfo"

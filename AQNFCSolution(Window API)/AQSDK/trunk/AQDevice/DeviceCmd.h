@@ -1,11 +1,19 @@
 
 #ifndef __DEVICECMD_74F736E25AB94b5dA789E4730F58F2A1_H__
 #define __DEVICECMD_74F736E25AB94b5dA789E4730F58F2A1_H__
-
+/*
+	AQ-Module Interface를 함수로 구성한 모듈
+	1. 하드웨어인 AQ-Module과 통신하기 위한 Interface
+	2. Interface를 이용한 통신 구성
+	3. NFC 프로토콜 구성을 위한 작업 스래드
+	3. AQ-Module NDEF형식으로 전달하기 위한 작업
+	4. AQ-Module 응답에 대한 분석 작업
+	5. AQ-Module과 외부 시스템과 연결, NFC 기능을 작동하기 위한 구성
+*/
 #if _MSC_VER > 1000
 #pragma once
 #endif // _MSC_VER > 1000
-
+//Event 응답을 외부로 전달하기 위한 콜백 함수
 //Reader Event Func
 typedef DWORD (WINAPI *READEREVENTFUNC)(LPVOID lpThreadParameter, AQEventReaderKind::Enum readkind, byte* eventdata, int eventdatalen);
 typedef READEREVENTFUNC READEREVENTFUNC_ROUTINE;
@@ -89,8 +97,10 @@ private:
 	int checktime;
 	//Reg Check Time
 	int RegWriteCheckTime;
+	//debug folder
+	TCHAR DebugFolderPath[MAX_PATH];
 /////////////////////////////////////////////////////////////////////////////////////////////
-////////////////////////////// Log ///////////////////////////////////////////////////////
+////////////////////////////// Log 구성 ///////////////////////////////////////////////////////
 private:
 #ifdef _LOGFILE
 		struct DebugWriteData
@@ -123,33 +133,31 @@ private:
 			int datalen;
 			CString inout;
 		};
-	//SDK Log File Name backup
-	CString AQSDKDebugFile;
 	queue<DebugWriteData> DebugQ;
 	//AQ Device 프로토콜(시리얼 통신 전송 및 수신) 데이터 출력
 	CThread DebugWriteThread;
 	//문서 출력을 위한 스래드 객체
 	static  DWORD WINAPI DebugWriteProcess(LPVOID lpArg);
-	//
+	//Debug Log 작성 함수
 	void DebugTextWrite();
-	//
+	//Command Log 함수
 	void CommandLogFunc(CString _strtime, byte* CommandData, int CommandDatalen);
-	//
+	//Response Log 함수
 	void RespLogFunc(CString _strtime, byte* CommandData, int CommandDatalen);
-	//
+	//Log string 함수
 	void ModeLogFunc(CString _strtime);
-	//
+	//Log 함수
 	void CommandStringFunc(CString _strtime);
-	//
+	//Log 함수
 	void EventLogFunc(CString _strtime);
-	//
+	//Log 함수
 	void AQErrorCodeLogFunc(CString _strtime);
-	//
+	//Log 함수
 	void ModeSettingAreaLogFunc();
-	//
+	//Log 함수
 	void ModeStopAreaLogFunc();
 
-	//디버그 logfile
+	//디버그 logfile 동기화
 	CRITICAL_SECTION m_debugsec;
 	void DebugCriticalSectionInit();
 	void DebugCriticalSectionTerm(); 
@@ -281,7 +289,9 @@ public:
 	//소멸자
 	~CDeviceCmd(void);
 	//NFC 기능 생성 메니저
-	AQErrorCode::Enum initAQNFC(LPVOID lpThreadParameter);
+	AQErrorCode::Enum initAQNFC(LPVOID lpThreadParameter, LPTSTR lic);
+	//
+	static TCHAR ExternModuleName[MAX_PATH];
 //////////////////////////////////////////////////////////////////////////////////////
 /////////////////////// nfc base interface //////////////////////////////////////////
 	//NFC 함수
@@ -313,29 +323,33 @@ public:
 	AQErrorCode::Enum AQAuthVerify(byte* Authdata, int Authlen, byte* respdata, int& resplen);
 	//Apdu cmdresp
 	AQErrorCode::Enum NfcApduCommand(byte* Apdudata, int len, byte* respdata, int& resplen);
+	//Apdu cmdresp(61 체크)
+	AQErrorCode::Enum GetNfcApduCommand(byte* Apdudata, int len, byte* respdata, int& resplen);
 	//Card Mode 사용 함수
 	//Ndef data Write
 	AQErrorCode::Enum NDEFDataWrite(byte* Ndefdata, int len);
 	//Ndef data Read
 	AQErrorCode::Enum NDEFDataRead(byte* respdata, int& resplen);
-	//
+	//Felica command
 	AQErrorCode::Enum FELICACmdResp(FelicaCmdType::Enum _cmdtype, byte* _data, int len, byte* respdata, int& resplen);
-	//
+	//Jewel command
 	AQErrorCode::Enum JEWELTOPAZCmdResp(byte _cmd, byte* _data, int len, byte* respdata, int& resplen);
-	//
+	//ISO15693 command
 	AQErrorCode::Enum ISO15693CmdResp(byte _cmd, byte* payload, int len, byte* respdata, int& resplen);
-	//
+	//ISO7816 open
 	AQErrorCode::Enum ISO7816Open(byte samIndex);
-	//
+	//ISO7816 close
 	AQErrorCode::Enum ISO7816Close();
-	//
+	//ISO7816 command
 	AQErrorCode::Enum ISO7816CmdResp(byte* cmddata, int len, byte* respdata, int& resplen);
+	//ISO 7816 command에 대한 처리 2중처리(61 처리)
+	AQErrorCode::Enum GetISO7816CmdResp(byte* cmddata, int len, byte* respdata, int& resplen);
 	//P2p 구현 함수
 	//
 	AQErrorCode::Enum NFCIp1Send(byte mi, byte* _data, int len);
-	//
+	//Server Mode
 	AQErrorCode::Enum NPPServer();
-	//
+	//Client Mode
 	AQErrorCode::Enum NPPClient(byte* _data, int len);
 	//Mifare
 	//키 인증 함수
@@ -362,9 +376,9 @@ public:
 	AQErrorCode::Enum SetNFCP2PMode(P2PEVENTFUNC_ROUTINE _p2pfunc, byte p2ptype);
 	//Sam count 확인
 	AQErrorCode::Enum GetSamCount(byte samIndex, int& _count);
-	//
+	//NDEF를 구성하기 위한 함수
 	AQErrorCode::Enum CommandNFCData(char* strData, int maxbuflen, byte* NFCParsebuf, int& NFCParselen);
-	//
+	//NDEF를 구성 및 Write
 	AQErrorCode::Enum AQDeviceNFCData(char* strData, int maxbuflen);
 	//카드 모드 NFC Write 함수
 	AQErrorCode::Enum AQDeviceNFCDataCardWrite(char* strData, int maxbuflen, CARDEVENTFUNC_ROUTINE _cardfunc, byte cardtype);
@@ -393,7 +407,7 @@ private:
 	CEvent FirmwareUpdateRespEvent;
 	//Firmware Update thread 함수
 	static  DWORD WINAPI FirmwareUpdateThreadProcess(LPVOID lpArg);
-	//
+	//Firmware Response Loop
 	AQErrorCode::Enum FirmwareResponseLoop(FWUpdateCmdEvent::Enum& func, byte* data, int readlen);
 	//
 	AQErrorCode::Enum GetFirmwareUpdateLoddingData(byte* data, int& datalen);
@@ -409,11 +423,11 @@ public:
 	AQErrorCode::Enum SetFirmwareUpdateMode(FIRMWAREUPDATEEVENTFUNC_ROUTINE _firmwareupdatefunc, char* filename, int filenamelen);
 	//Firmware Update 요청 함수
 	AQErrorCode::Enum FWUpdateRequest();
-	//
+	//Firmware Update Start
 	AQErrorCode::Enum FWUpdateStart();
-	//
+	//Firmware Update Run(데이터를 계속 전달)
 	AQErrorCode::Enum FWUpdateRun(byte* data, int len);
-	//
+	//Firmware Update Stop
 	AQErrorCode::Enum FWUpdateStop();
 //////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////// Shared obj ///////////////////////////////////////////////////////
@@ -666,25 +680,26 @@ private:
 public:
 ////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////// delay interface ////////////////////////////////////////
-	//
+////////////////////전에 보낸 command와 시간차를 주기 위한 함수 //////////////////
+	//P2P서버 설정
 	AQErrorCode::Enum AQNfcDelayP2PServer(P2PEVENTFUNC_ROUTINE _p2pfunc, byte p2ptype, int delay);
-	//
+	//P2P 클라이언트 설정
 	AQErrorCode::Enum AQNfcDelayP2PClient(char* strData, int maxbuflen, P2PEVENTFUNC_ROUTINE _p2pfunc, byte p2ptype, int delay);
-	//
+	//Card Mode 설정
 	AQErrorCode::Enum AQNfcDelayCard(char* strData, int maxbuflen, CARDEVENTFUNC_ROUTINE _cardfunc, byte cardtype, int delay);
-	//
+	//Read Mode 설정
 	AQErrorCode::Enum AQNfcDelayReader(READEREVENTFUNC_ROUTINE _readerfunc, byte readertype, int delay);
-	//
+	//Polling Stop 설정
 	AQErrorCode::Enum AQNfcDelayPollingStop(GENERALEVENTFUNC_ROUTINE _genfunc, int delay);
 	//NFC 기능 생성 메니저
-	AQErrorCode::Enum initDelayAQNFC(LPVOID lpThreadParameter, GENERALEVENTFUNC_ROUTINE _genfunc, int delay);
-	//
+	AQErrorCode::Enum initDelayAQNFC(LPVOID lpThreadParameter, LPTSTR lic, GENERALEVENTFUNC_ROUTINE _genfunc, int delay);
+	//Zip 설정
 	AQErrorCode::Enum AQNfcDelayLogZip(char* strData, int maxbuflen, GENERALEVENTFUNC_ROUTINE _genfunc, int delay);
 	// strData[0] : LedFParam 값    , strData[1] : ms 단위 시간(깜빡이는 시간)
 	AQErrorCode::Enum AQNfcDelayLed(char* strData, int maxbuflen, GENERALEVENTFUNC_ROUTINE _genfunc, int delay);
-	//
+	//NFC Open
 	AQErrorCode::Enum AQNfcDelayNfcOpen(GENERALEVENTFUNC_ROUTINE _genfunc, int delay);
-////////////////////////////////////////////////////////////////////////////////////
+///////////////////////임시 디버그 Log 생성/////////////////////////////////////////////////////////////
 	static void SharedDebugWriteFile(CString DebugString);
 };
 #endif// __DEVICECMD_74F736E25AB94b5dA789E4730F58F2A1_H__

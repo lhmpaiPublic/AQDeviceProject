@@ -39,6 +39,9 @@ EXPORTS
 	FWUpdateRun					@30
 	FWUpdateStop				@31
 	
+	GetISO7816CmdResp			@32
+	GetNfcApduCommand			@33
+	
 	AQNFCManager				@50
 	AQNFCDestroy				@51
 	GetSamCount					@52

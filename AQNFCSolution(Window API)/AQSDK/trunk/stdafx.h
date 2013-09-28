@@ -38,3 +38,16 @@ using namespace std;
 extern HMODULE hDLLModule;
 
 // TODO: 프로그램에 필요한 추가 헤더는 여기에서 참조합니다.
+
+//Log String 출력 
+#define _STRINGLOG
+//펌웨어 Log 출력
+#define _FIRMWARELOG
+
+//기간 라이센트 체크 (SDK 사용 기간 체크)
+#define _DATALICENSECHECK
+
+//const CString CDeviceCmd::mau = "00A404000BD4100000004151436F0001";
+//const CString CDeviceCmd::mode_w_cmd = "00F10100020202";
+//AQ NFC Tag 체크
+//#define _AQNFCTAGCHECK

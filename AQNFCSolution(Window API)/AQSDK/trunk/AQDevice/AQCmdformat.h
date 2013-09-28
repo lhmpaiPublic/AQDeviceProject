@@ -1,17 +1,21 @@
 
 #ifndef __AQCMDFORMAT_74F736E25AB94b5dA789E4730F58F2A1_H__
 #define __AQCMDFORMAT_74F736E25AB94b5dA789E4730F58F2A1_H__
-
+/*
+	AQ Device Interface 규격 정의
+	Interface HEX값에 대한 정의 파일
+*/
 #if _MSC_VER > 1000
 #pragma once
 #endif // _MSC_VER > 1000
-
+//AQ 시작 
 namespace AQStxE
 {
 	enum Enum{
 		stx_aqformat = 0x02
 	};
 }
+//Firmware Upate 프로토콜 시작 및 끝
 namespace FWUpdateStxExt
 {
 	enum Enum{
@@ -19,6 +23,7 @@ namespace FWUpdateStxExt
 		pkt_ext = 0x03
 	};
 }
+//펌웨어 업데이트 진행 상태 값
 namespace FWUpdateCmd
 {
 	enum Enum{
@@ -28,6 +33,7 @@ namespace FWUpdateCmd
 		Fwupdatestop = 0x03,
 	};
 }
+//AQ-Module Event 정의
 namespace FWUpdateCmdEvent
 {
 	enum Enum{
@@ -39,10 +45,10 @@ namespace FWUpdateCmdEvent
 		FwUpdateNxpMode = 0xB1
 	};
 }
+//Firmware Event 종류를 구분하기 위한 정의
 namespace FirmUpdateEventKind
 {
 	enum Enum{
-		//Card Emulation Mode Setting
 		FirmUpate_None = 0x00,
 		FirmUpate_Start = 0x01,
 		FirmUpate_Run = 0x02,
@@ -54,6 +60,7 @@ namespace FirmUpdateEventKind
 		FirmUpate_NFCOpen = 0x08
 	};
 }
+//AQ-Module command 정의
 namespace AQCmdKind
 {
 	enum Enum{
@@ -96,6 +103,7 @@ namespace AQCmdKind
 		SoftReset = 0xFA
 	};
 }
+//
 namespace AQNFCWriteType
 {
 	enum Enum{
@@ -105,6 +113,7 @@ namespace AQNFCWriteType
 		NFCWrite_None = 0xFF
 	};
 }
+//AQ-Module 응답에 대한 Error Code 정의
 namespace AQErrorCode
 {
 	enum Enum{
@@ -132,6 +141,7 @@ namespace AQErrorCode
 		Any_E_Resp=0xFF
 	};
 }
+//AQ-Module이 작동 상태(Card Mode, P2P Mode, Reader Mode 상태)
 namespace AQPollingEventMode
 {
 	//NFC Mode 타입
@@ -144,6 +154,7 @@ namespace AQPollingEventMode
 		PollingEventType_None = 0xFF
 	};
 }
+//Reader Type 종류
 namespace AQPollingReaderType
 {
 	//NFC Polling Reader 타입
@@ -157,6 +168,7 @@ namespace AQPollingReaderType
 		Reader_Iso15693 = 0x10
 	};
 }
+//P2P Mode Type 종류
 namespace AQPollingP2PType
 {
 	//NFC Polling P2P 타입
@@ -170,6 +182,7 @@ namespace AQPollingP2PType
 		P2P_424Kactive = 0x20
 	};
 }
+//Card Mode Type 종류
 namespace AQPollingCardType
 {
 	//NFC Polling Card 타입
@@ -194,6 +207,7 @@ namespace AQDeviceParameter
 		CardParameter_base = 0x04
 	};
 }
+//Reader Event 종류
 namespace AQEventReaderKind
 {
 	//NFC ReaderMode Event Kind
@@ -204,6 +218,7 @@ namespace AQEventReaderKind
 		DelayConnectFailed = 0xF1
 	};
 }
+//P2P Event 종류
 namespace AQEventP2PKind
 {
 	//NFC P2PMode Event Kind
@@ -218,6 +233,7 @@ namespace AQEventP2PKind
 		DelayConnectFailed = 0xF1
 	};
 }
+//Card Event 종류
 namespace AQEventCardKind
 {
 	//NFC CardMode Event Kind
@@ -232,6 +248,7 @@ namespace AQEventCardKind
 		DelayConnectFailed = 0xF1
 	};
 }
+//외부 명령 상태 체크
 namespace GeneralEventKind
 {
 	enum Enum{
@@ -241,6 +258,7 @@ namespace GeneralEventKind
 		LedOnMsg = 0x04
 	};
 }
+//Card Mode 카드의 종류 확인
 namespace ReaderModeDiscovered
 {
 	//NFC ReaderMode Event Discovered TargetType
@@ -254,6 +272,7 @@ namespace ReaderModeDiscovered
 		Iso15693=0x40
 	};
 }
+//P2P Mode 종류
 namespace P2pNfcActivatedMode
 {
 	//NFC ReaderMode Event Discovered TargetType
@@ -262,6 +281,8 @@ namespace P2pNfcActivatedMode
 		ActiveMode=0x01
 	};
 }
+/*
+//
 namespace MyCmdWindowCall
 {
 	//처리 루틴 호출 정의
@@ -289,6 +310,8 @@ namespace NfcDataFormat
 		CmdFormat_Apdu=0x02
 	};
 }
+*/
+//NDEF를 위한 정의들
 //Nfc Header index
 namespace NfcHeader
 {
@@ -303,6 +326,7 @@ namespace NfcHeader
 		header4l_last=0x07
 	};
 }
+//Ndef mime type
 namespace MediaMimetype
 {
 	//Media Mime Type
@@ -311,6 +335,7 @@ namespace MediaMimetype
 		mime_application=0x01
 	};
 }
+//Felica cmd type
 namespace FelicaCmdType
 {
 	//Filica cmd type
@@ -319,6 +344,7 @@ namespace FelicaCmdType
 		felicacmd_raw=0x01
 	};
 }
+//
 namespace GetParameterCmdType
 {
 	//Parameter
@@ -353,6 +379,7 @@ namespace SetParameterCmdType
 		setparametercmdcard_applicationdata=0x2305
 	};
 }
+//Led lemp 상태 정의
 namespace LedFParam
 {
 	//Led 작동 상태값
@@ -362,6 +389,7 @@ namespace LedFParam
 		ledfparam_on=0xFF
 	};
 }
+//
 namespace NfcDelayCode
 {
 	//Led 작동 상태값
@@ -378,6 +406,7 @@ namespace NfcDelayCode
 		nfcdelaycode_nfcopen=0x09
 	};
 }
+//ASCII Code 정의
 namespace ASCIICode
 {
 	enum Enum{
@@ -389,6 +418,7 @@ namespace ASCIICode
 		SYN = 0x16
 	};
 }
+//공유 Memory 인터페이스 정의
 namespace SharedFuncType
 {
 	//NFC Mode 타입

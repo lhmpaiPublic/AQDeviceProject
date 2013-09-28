@@ -1047,8 +1047,27 @@ void CAQDeviceDlg::OnTimer(UINT_PTR nIDEvent)
 				}
 				break;
 			}
-			//PollingType++;
-			//PollingType = PollingType%3;
+			PollingType++;
+			PollingType = PollingType%3;
+		}break;
+	case TIMERID::TIMER_CARDMODE:
+		{
+			KillTimer(m_nTimer);
+			m_nTimer = TIMERID::TIMER_POLLINGSTOP;
+			SetTimer(m_nTimer, 5000, NULL);
+
+			CString TagData=_T("");
+			m_tagstring.GetWindowText(TagData);
+			CardModeTagWrite(TagData);
+		}break;
+	case TIMERID::TIMER_POLLINGSTOP:
+		{
+			KillTimer(m_nTimer);
+			m_nTimer = TIMERID::TIMER_CARDMODE;
+			SetTimer(m_nTimer, 5000, NULL);
+
+			AQErrorCode::Enum error = AQDevice.PollingStop();
+			TransferMessage(_T("Mode Stop"));
 		}break;
 	}
 	CDialog::OnTimer(nIDEvent);
@@ -1060,8 +1079,8 @@ void CAQDeviceDlg::OnBnClickedButTimer()
 	if(bTimerSet == FALSE)
 	{
 		//
-		m_nTimer = TIMERID::TIMER_TESTLOOP;
-		SetTimer(m_nTimer, 60000, NULL);
+		m_nTimer = TIMERID::TIMER_CARDMODE;
+		SetTimer(m_nTimer, 5000, NULL);
 		bTimerSet = TRUE;
 	}
 	else
@@ -1540,11 +1559,9 @@ BOOL CAQDeviceDlg::GetWedSend16Data(byte* _data, int _len)
 BOOL CAQDeviceDlg::GetISO7816CmdResp(byte* cmddata, int len, byte* respdata, int& resplen)
 {
 	BOOL b = FALSE;
-	byte RespData[MAX_COMMANDDATA];
-	int  RespDatalen=MAX_COMMANDDATA;
-	if(AQDevice.ISO7816CmdResp(cmddata, len, RespData, RespDatalen)==AQErrorCode::Any_Ok)
+	if(AQDevice.ISO7816CmdResp(cmddata, len, respdata, resplen)==AQErrorCode::Any_Ok)
 	{
-		CString str9000 = CTypeChangHelp::byteToHexbyteValue(RespData, RespDatalen);
+		CString str9000 = CTypeChangHelp::byteToHexbyteValue(respdata, resplen);
 		TransferMessage(str9000);
 		CString str61 = str9000.Right(4);
 		if(str61.Left(2).Compare(_T("61"))==0)
@@ -1552,9 +1569,9 @@ BOOL CAQDeviceDlg::GetISO7816CmdResp(byte* cmddata, int len, byte* respdata, int
 			byte sendData[MAX_COMMANDDATA];
 			int  sendDatalen=MAX_COMMANDDATA;
 			sendDatalen = CTypeChangHelp::ChangeHexCord(resp61Str+str9000.Right(2), sendData, sendDatalen);
-			if(AQDevice.ISO7816CmdResp(sendData, sendDatalen, RespData, RespDatalen)==AQErrorCode::Any_Ok)
+			if(AQDevice.ISO7816CmdResp(sendData, sendDatalen, respdata, resplen)==AQErrorCode::Any_Ok)
 			{
-				str9000 = CTypeChangHelp::byteToHexbyteValue(RespData, RespDatalen);
+				str9000 = CTypeChangHelp::byteToHexbyteValue(respdata, resplen);
 				TransferMessage(str9000);
 			}
 		}
@@ -1812,6 +1829,7 @@ void CAQDeviceDlg::TMoneyDataRead()
 		if(GetNfcApduCmdResp(sendData, sendDatalen, RespData, RespDatalen))
 		{
 			byte balancenum = 0x01;
+			CString inq = _T("");
 			while(TRUE)
 			{
 				sendDatalen=MAX_COMMANDDATA;
@@ -1823,9 +1841,11 @@ void CAQDeviceDlg::TMoneyDataRead()
 					{
 						TransferMessage(_T("거래내역조회 성공"));
 						balancenum += 0x01;
+						TrafficDataParser(RespData, RespDatalen, inq);
 					}
 					else
 					{
+						TransferMessage(inq);
 						break;
 					}
 				}
@@ -1885,4 +1905,112 @@ void CAQDeviceDlg::TMoneyBalance()
 			}
 		}
 	}
+}
+//--------------------------------------------------------------
+//|
+//| 
+//|
+//---------------------------------------------------------------
+BOOL CAQDeviceDlg::TrafficDataParser(byte* data, int len, CString& trafficdata)
+{
+	trafficdata+= TMoneyBCDDateParser(&data[26], 7);
+	trafficdata+= _T(",");
+	trafficdata+= TMoneyDataParser(&data[0], 1);
+	trafficdata+= _T(",");
+	trafficdata+= TMoneyDataParser(&data[2], 4);
+	trafficdata+= _T(",");
+	trafficdata+= TMoneyDataParser(&data[10], 4);
+	trafficdata+= _T(";");
+	return TRUE;
+}
+//--------------------------------------------------------------
+//|
+//| 
+//|
+//---------------------------------------------------------------
+CString CAQDeviceDlg::TMoneyDataParser(byte* data, int len)
+{
+	int result = 0;   
+	for (int i= 0, point = len-1; i < len; i++, point--)
+	{
+		result |= (data[i] & (int)0xFF)<<8*point;   
+	}
+	CString returnvalue;
+	returnvalue.Format(_T("%d"), result);
+	return returnvalue;
+}
+//--------------------------------------------------------------
+//|
+//| 
+//|
+//---------------------------------------------------------------
+CString CAQDeviceDlg::TMoneyBCDDataParser(byte* data, int len)
+{
+	CString returnvalue=_T("");
+	for (int i= 0; i < len; i++)
+	{
+		LONG64 result = 0;
+		CString str;
+		result += (data[i] >> 4) * 10; 
+		result += (data[i] & 0x0F); 
+		str.Format(_T("%d"), result);
+		returnvalue+=str;
+	}
+	return returnvalue;
+}
+//--------------------------------------------------------------
+//|
+//| 
+//|
+//---------------------------------------------------------------
+CString CAQDeviceDlg::TMoneyBCDDateParser(byte* data, int len)
+{
+	CString returnvalue=_T("");
+	if(data[0]==0x0F)
+	{
+		int yyyy= 0, MM= 0, dd= 0, hh= 0, mm= 0, ss = 0;
+
+		CString strdata;;
+		yyyy += (data[0]>>4) * 1000;
+		yyyy += (data[0] & 0x0f) * 100;
+		yyyy += (data[1]>>4) * 10;
+		yyyy += (data[1] & 0x0f);
+		strdata.Format(_T("%04d"), yyyy);
+		returnvalue+=strdata;
+		returnvalue+=_T("-");
+
+		MM += (data[2]>>4) * 10;
+		MM += (data[2] & 0x0f);
+		strdata.Format(_T("%02d"), MM);
+		returnvalue+=strdata;
+		returnvalue+=_T("-");
+
+		dd += (data[3]>>4) * 10;
+		dd += (data[3] & 0x0f);
+		strdata.Format(_T("%02d"), dd);
+		returnvalue+=strdata;
+		returnvalue+=_T("-");
+
+		hh += (data[4]>>4) * 10;
+		hh += (data[4] & 0x0f);
+		strdata.Format(_T("%02d"), hh);
+		returnvalue+=strdata;
+		returnvalue+=_T("-");
+
+		mm += (data[5]>>4) * 10;
+		mm += (data[5] & 0x0f);
+		strdata.Format(_T("%02d"), mm);
+		returnvalue+=strdata;
+		returnvalue+=_T("-");
+
+		ss += (data[6]>>4) * 10;
+		ss += (data[6] & 0x0f);
+		strdata.Format(_T("%02d"), ss);
+		returnvalue+=strdata;
+	}
+	else
+	{
+		returnvalue=_T("0000-00-00-00-00-00");
+	}
+	return returnvalue;
 }

@@ -280,14 +280,58 @@ BOOL GAFileStream::FolderMake(LPCTSTR lpPathName)
 }
 //--------------------------------------------------------------
 //|
+//|//파일 정보 읽기
+//|
+//---------------------------------------------------------------
+#pragma comment(lib, "Version.lib")        // GetFileVersion... 등을 사용하기 위한 필수 링크
+struct LANGCODEPAGE
+{
+	WORD wLanguage;
+	WORD wCodePage;
+};
+
+BOOL GAFileStream::GetProductVersion(const TCHAR* pszFilePath, CString& version)
+{
+	BOOL b = FALSE;
+	if( pszFilePath == NULL )
+		return b;
+	LANGCODEPAGE* lpLang = NULL; // 파일의 언어 정보
+	UINT uiTranslate = 0;
+	UINT dwResultLenth = 0;  
+	TCHAR* pszResult = NULL;
+	TCHAR* pszVer  = NULL;
+	TCHAR  szSub[MAX_PATH];
+	// 1. 파일의 크기를 얻어와 그만큼의 Buffer 준비
+	INT iVerSize = GetFileVersionInfoSize(pszFilePath, NULL );
+	pszVer = (TCHAR*)malloc(sizeof(TCHAR) * iVerSize);
+	memset(pszVer, 0, sizeof(TCHAR) * iVerSize);
+	// 2. 파일정보 버퍼 읽어오기
+	GetFileVersionInfo(pszFilePath, 0, iVerSize, OUT pszVer);
+	// 3. Query를 통해 언어관련 정보 얻기
+	VerQueryValue(pszVer, _T("\\VarFileInfo\\Translation"), OUT (LPVOID *)&lpLang, OUT &uiTranslate);
+	// 4. Query를 ProductVersion을 얻기
+	wsprintf(szSub, _T("\\StringFileInfo\\%04x%04x\\ProductVersion"), lpLang[0].wLanguage, lpLang[0].wCodePage);
+	//wsprintf(szSub, _T("\\StringFileInfo\\%04x%04x\\FileVersion"), lpLang[0].wLanguage, lpLang[0].wCodePage);
+	//wsprintf(szSub, L"\\StringFileInfo\\%04x%04x\\Comments", lpLang[0].wLanguage, lpLang[0].wCodePage);
+	//wsprintf(szSub, L"\\StringFileInfo\\%04x%04x\\CompanyName", lpLang[0].wLanguage, lpLang[0].wCodePage);
+	VerQueryValue(pszVer, szSub, OUT (LPVOID*)&pszResult, OUT &dwResultLenth);
+	version = pszResult; // CString으로 복사 반환
+	version.Replace(" ","");// 공백 없애기 
+	version.Replace(",",".");// .으로 바꾸기
+	free(pszVer);
+	return b;
+}
+//--------------------------------------------------------------
+//|
 //|에러 파일 출력 전역함수
 //|
 //---------------------------------------------------------------
 void GAFileStream::DebugWriteFile(CString ErrorString)
 {
+	GAFileStream::FolderMake(_T("SharedFile"));
 	COleDateTime dateTime;
 	dateTime = COleDateTime::GetCurrentTime();
 	CString strtime=_T("");
-	strtime.Format(_T("AQDeviceLogFile/Debug-%02d-%02d-%02d.log"),dateTime.GetMonth(), dateTime.GetDay(), dateTime.GetHour());
+	strtime.Format(_T("SharedFile/SharedLog-%02d-%02d-%02d.log"),dateTime.GetMonth(), dateTime.GetDay(), dateTime.GetHour());
 	GAFileStream::CreateWriteFile(strtime.GetBuffer(0),(BYTE*)ErrorString.GetBuffer(0), ErrorString.GetLength(), FILE_END);
 }

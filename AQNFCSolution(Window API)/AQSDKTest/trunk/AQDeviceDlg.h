@@ -41,6 +41,8 @@ namespace TIMERID
 	enum Enum{
 		TIMER_NULL = 0x0000,
 		TIMER_TESTLOOP = 0x0001,
+		TIMER_CARDMODE = 0x0002,
+		TIMER_POLLINGSTOP = 0x0003
 	};
 }
 // CAQDeviceDlg 대화 상자
@@ -178,4 +180,12 @@ public:
 	CTMoneyApplet Tmoney;
 	//
 	void TMoneyBalance();
+	//
+	BOOL TrafficDataParser(byte* data, int len, CString& trafficdata);
+	//
+	CString TMoneyDataParser(byte* data, int len);
+	//
+	CString TMoneyBCDDataParser(byte* data, int len);
+	//
+	CString TMoneyBCDDateParser(byte* data, int len);
 };

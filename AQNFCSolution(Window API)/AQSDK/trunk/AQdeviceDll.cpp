@@ -2,34 +2,15 @@
 //
 
 #include "stdafx.h"
-
-//기간 라이센트 체크 (SDK 사용 기간 체크)
-#define _DATALICENSECHECK
-
-#ifdef _DATALICENSECHECK
-#include "liccheck.h"
-#pragma comment(lib, "liccheck.lib")
-#endif// _DATALICENSECHECK
-
-//CDeviceCmd *AQDeviceClass = NULL; 
 // 
 extern "C" __declspec(dllexport) AQErrorCode::Enum __stdcall  AQNFCManager(LPVOID lpThreadParameter, LPTSTR lic) 
 { 
 	AQErrorCode::Enum ErrorCode;
-#ifdef _DATALICENSECHECK
-	ErrorCode = AQErrorCode::Any_E_SamLicense;
-	int licensecheck = VerifyLicFile(lic);
-	if(licensecheck == 0)
+	ErrorCode = AQErrorCode::Any_E_NotConnected;
+	if(CDeviceCmd::getInstance()!=NULL)
 	{
-#endif //_DATALICENSECHECK
-		ErrorCode = AQErrorCode::Any_E_NotConnected;
-		if(CDeviceCmd::getInstance()!=NULL)
-		{
-			ErrorCode = AQDC->initAQNFC(lpThreadParameter);
-		}
-#ifdef _DATALICENSECHECK
+		ErrorCode = AQDC->initAQNFC(lpThreadParameter, lic);
 	}
-#endif //_DATALICENSECHECK
 	return ErrorCode;
 } 
 //
@@ -108,6 +89,11 @@ extern "C" __declspec(dllexport) AQErrorCode::Enum __stdcall  NfcApduCommand(byt
 {
 	return AQDC->NfcApduCommand(Apdudata, len, respdata, resplen);
 }
+//Apdu cmdresp
+extern "C" __declspec(dllexport) AQErrorCode::Enum __stdcall  GetNfcApduCommand(byte* Apdudata, int len, byte* respdata, int& resplen)
+{
+	return AQDC->GetNfcApduCommand(Apdudata, len, respdata, resplen);
+}
 //Ndef data Write
 extern "C" __declspec(dllexport) AQErrorCode::Enum __stdcall  NDEFDataWrite(byte* Ndefdata, int len)
 {
@@ -142,6 +128,11 @@ extern "C" __declspec(dllexport) AQErrorCode::Enum __stdcall  ISO7816Close()
 extern "C" __declspec(dllexport) AQErrorCode::Enum __stdcall  ISO7816CmdResp(byte* cmddata, int len, byte* respdata, int& resplen)
 {
 	return AQDC->ISO7816CmdResp(cmddata, len, respdata, resplen);
+}
+//
+extern "C" __declspec(dllexport) AQErrorCode::Enum __stdcall  GetISO7816CmdResp(byte* cmddata, int len, byte* respdata, int& resplen)
+{
+	return AQDC->GetISO7816CmdResp(cmddata, len, respdata, resplen);
 }
 //P2p 구현 함수
 //
@@ -280,20 +271,11 @@ extern "C" __declspec(dllexport) AQErrorCode::Enum __stdcall  AQNfcDelayPollingS
 extern "C" __declspec(dllexport) AQErrorCode::Enum __stdcall  AQNFCDelayManager(LPVOID lpThreadParameter, GENERALEVENTFUNC_ROUTINE _genfunc, int delay, LPTSTR lic) 
 { 
 	AQErrorCode::Enum ErrorCode;
-#ifdef _DATALICENSECHECK
-	ErrorCode = AQErrorCode::Any_E_SamLicense;
-	int licensecheck = VerifyLicFile(lic);
-	if(licensecheck == 0)
+	ErrorCode = AQErrorCode::Any_E_NotConnected;
+	if(CDeviceCmd::getInstance()!=NULL)
 	{
-#endif //_DATALICENSECHECK
-		ErrorCode = AQErrorCode::Any_E_NotConnected;
-		if(CDeviceCmd::getInstance()!=NULL)
-		{
-			ErrorCode = AQDC->initDelayAQNFC(lpThreadParameter, _genfunc, delay);
-		}
-#ifdef _DATALICENSECHECK
+		ErrorCode = AQDC->initDelayAQNFC(lpThreadParameter, lic, _genfunc, delay);
 	}
-#endif //_DATALICENSECHECK
 	return ErrorCode;
 }
 //

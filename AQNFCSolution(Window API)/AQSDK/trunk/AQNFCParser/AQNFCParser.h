@@ -1,7 +1,10 @@
 
 #ifndef __AQNFCPARSER_74F736E25AB94b5dA789E4730F58F2A1_H__
 #define __AQNFCPARSER_74F736E25AB94b5dA789E4730F58F2A1_H__
-
+/*
+	NDEf 구성 DLL를 사용하기 위한 모듈
+	DLL에서 외부 인터페이스를 클래스로 변경하여 사용함
+*/
 #if _MSC_VER > 1000
 #pragma once
 #endif // _MSC_VER > 1000

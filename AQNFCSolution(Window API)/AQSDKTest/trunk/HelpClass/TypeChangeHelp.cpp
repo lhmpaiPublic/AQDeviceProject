@@ -82,12 +82,24 @@ std::string CTypeChangHelp::wstringTostring(const std::wstring& strSrc)
 wchar_t* CTypeChangHelp::CharToWChar(const char* pstrSrc)
 {
 	ATLASSERT(pstrSrc);
-	int nLen = strlen(pstrSrc)+1;
+	size_t nLen = strlen(pstrSrc)+1;
 	size_t returnLen=0;
 	wchar_t* pwstr      = (LPWSTR) malloc ( sizeof( wchar_t )* nLen);
 	mbstowcs_s(&returnLen, pwstr, nLen, pstrSrc, _TRUNCATE);
 
 	return pwstr;
+}
+/////////////////////////////////////////////////////////////////////
+//UTF-8 -> Ansi
+CString CTypeChangHelp::decode_utf8(LPCSTR utf8str)
+{
+	int size = MultiByteToWideChar(CP_UTF8, 0, utf8str, -1, NULL, 0);
+	LPWSTR wStr = new WCHAR[size];
+	MultiByteToWideChar(CP_UTF8, 0, utf8str, -1, wStr, size);
+	USES_CONVERSION;
+	CString str = W2CT(wStr);
+	delete[] wStr;
+	return str;
 }
 /////////////////////////////////////////////////////////////////////
 // wchar -> char
@@ -96,7 +108,7 @@ char* CTypeChangHelp::WCharToChar(const wchar_t* pwstrSrc)
 	ATLASSERT(pwstrSrc);
 
 #if !defined _DEBUG
-	int len = 0;
+	size_t len = 0;
 	len = (wcslen(pwstrSrc) + 1)*2;
 	char* pstr      = (char*) malloc ( sizeof( char) * len);
 
@@ -385,6 +397,16 @@ static char hexChar[] = {
 	0x38 , 0x39 , 0x41 , 0x42 ,
 	0x43 , 0x44 , 0x45 , 0x46 
 };
+CString CTypeChangHelp::byteToHexbyteValueSpace(byte* data, int len) 
+{
+	CString hex="";
+	for (int i = 0; i < len; i++) {
+		if(i!=0) hex += " ";
+		hex += hexChar[(data[i]&0xF0)>>4];
+		hex += hexChar[(data[i]&0x0F)];
+	}
+	return hex;
+}
 CString CTypeChangHelp::byteToHexbyteValue(byte* data, int len) 
 {
 	CString hex="";
@@ -399,7 +421,7 @@ CString CTypeChangHelp::byteToHexbyteValue(byte* data, int len)
 //|스트링2바이트의값을 BYTE핵사 값으로 변환한다
 //|
 //---------------------------------------------------------------
-int  CTypeChangHelp::ChangeHexCord(CString data, BYTE* hex, int maxlen)
+int  CTypeChangHelp::ChangeHexCord(CString data, BYTE* hex, int& maxlen)
 {
 	memset(hex, 0, maxlen);
 	int dwtransLen=data.GetLength()/2;
@@ -415,6 +437,7 @@ int  CTypeChangHelp::ChangeHexCord(CString data, BYTE* hex, int maxlen)
 		if( (BYTE)data.GetAt(i*2+1) > 0x39 )
 			hex[i] += 0x09;
 	}
+	maxlen=dwtransLen;
 	return dwtransLen;
 }
 //--------------------------------------------------------------
@@ -536,7 +559,7 @@ LPWSTR CTypeChangHelp::UnicodeToUTF8(LPWSTR szUniStr)
 	WCHAR uc;
 	LPWSTR  szUtf8;
 
-	int nLen = sizeof(WCHAR) * wcslen(szUniStr);
+	size_t nLen = sizeof(WCHAR) * wcslen(szUniStr);
 
 	nLen = nLen*3+sizeof(WCHAR); //최대 값
 	szUtf8 = (LPWSTR) malloc(nLen);
@@ -587,7 +610,7 @@ LPWSTR CTypeChangHelp::UnicodeToUTF8(LPWSTR szUniStr)
 LPWSTR CTypeChangHelp::UTF8ToUnicode(LPWSTR szUtf8)
 {
 	LPWSTR  szUniStr;
-	int nLen = sizeof(WCHAR) * wcslen(szUtf8);
+	size_t nLen = sizeof(WCHAR) * wcslen(szUtf8);
 
 	nLen = nLen+sizeof(WCHAR);
 	szUniStr = (LPWSTR) malloc(nLen);
@@ -632,4 +655,50 @@ CString   CTypeChangHelp::ChangeExt(CString sPathName, CString sNewExt, char fin
 	else
 		sResult = sPathName.Left(nPos)+find+sNewExt;
 	return sResult;
+}
+//--------------------------------------------------------------
+//|
+//| integer 리틀엔디안 빅엔디안 변경 byte type으로
+//|
+//---------------------------------------------------------------
+void CTypeChangHelp::integerEndianChangebyte(int _value, byte* _data)
+{
+	_data[0]=(byte)((_value&0xFF000000)>>24);
+	_data[1]=(byte)((_value&0x00FF0000)>>16);
+	_data[2]=(byte)((_value&0x0000FF00)>>8);
+	_data[3]=(byte)(_value&0x000000FF);
+}
+//--------------------------------------------------------------
+//|
+//| byte type 리틀엔디안 빅엔디안 변경 integer type으로
+//|
+//---------------------------------------------------------------
+void CTypeChangHelp::byteEndianChangeinteger(byte* _data, int& _value)
+{
+	_value=0;
+	_value |= (((int)_data[0])<<24)&0xFF000000;
+	_value |= (((int)_data[1])<<16)&0x00FF0000;
+	_value |= (((int)_data[2])<<8)&0x0000FF00;
+	_value |= ((int)_data[3])&0x000000FF;
+}
+//--------------------------------------------------------------
+//|
+//| 
+//|
+//---------------------------------------------------------------
+void CTypeChangHelp::shortEndianChangebyte(int _value, byte* _data)
+{
+	_data[0]=(byte)((_value&0x0000FF00)>>8);
+	_data[1]=(byte)(_value&0x000000FF);
+}
+//--------------------------------------------------------------
+//|
+//| 
+//|
+//---------------------------------------------------------------
+void CTypeChangHelp::byteEndianChangeshort(byte* _data, int& _value)
+{
+	_value=0;
+	_value |= (((int)_data[0])<<8)&0x0000FF00;
+	_value |= ((int)_data[1])&0x000000FF;
 }

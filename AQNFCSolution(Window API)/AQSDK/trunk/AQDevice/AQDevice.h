@@ -13,9 +13,9 @@
 #define MAX_FIRMWAREDATA 256
 //펌웨어 버전 버퍼 크기
 #define MAX_FIRMWAREVERSION 10
-//
+//스래드 루프 타임
 #define THREAD_LOOPTIME 50
-//
+//이벤트 스래드 루프 타임
 #define EVENTTHREAD_LOOPTIME 50
 //Shared Event Loop
 #define SHAREDEVENTTHREAD_LOOPTIME 50

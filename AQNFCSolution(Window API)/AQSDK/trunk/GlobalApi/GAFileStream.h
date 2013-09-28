@@ -40,6 +40,8 @@ public:
 	static BOOL FolderExist(LPCTSTR lpPathName);
 
 	static BOOL FolderMake(LPCTSTR lpPathName);
+	//파일 정보 읽기
+	static BOOL GetProductVersion(const TCHAR* pszFilePath, CString& version);
 
 	//에러 파일 출력 전역함수
 	static void DebugWriteFile(CString ErrorString);

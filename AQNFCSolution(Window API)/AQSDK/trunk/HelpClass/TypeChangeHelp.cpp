@@ -389,6 +389,15 @@ CString CTypeChangHelp::byteToHexbyteValue(byte* data, int len)
 {
 	CString hex="";
 	for (int i = 0, h = 0; i < len; i++, h+=2) {
+		hex += hexChar[(data[i]&0xF0)>>4];
+		hex += hexChar[(data[i]&0x0F)];
+	}
+	return hex;
+}
+CString CTypeChangHelp::byteToHexbyteValuespace(byte* data, int len) 
+{
+	CString hex="";
+	for (int i = 0, h = 0; i < len; i++, h+=2) {
 		if(i!=0) hex += " ";
 		hex += hexChar[(data[i]&0xF0)>>4];
 		hex += hexChar[(data[i]&0x0F)];

@@ -24,16 +24,6 @@
 //
 #define NFCAQFORMATTING _T("NFCParser.dll")
 
-//Log String 출력 
-#define _STRINGLOG
-//펌웨어 Log 출력
-#define _FIRMWARELOG
-
-//const CString CDeviceCmd::mau = "00A404000BD4100000004151436F0001";
-//const CString CDeviceCmd::mode_w_cmd = "00F10100020202";
-//AQ NFC Tag 체크
-#define _AQNFCTAGCHECK
-
 //공유 메모리 정의
 #pragma  data_seg("SHAREDATA")
 //
@@ -50,6 +40,8 @@ byte CDeviceCmd::sharedsendcmd[MAX_COMMANDDATA]={0,};
 //싱글턴 객체
 CDeviceCmd* CDeviceCmd::AQdeviceSingle=NULL;
 CAQNFCParser* CDeviceCmd::AQNDEFParserSingle=NULL;
+//
+TCHAR CDeviceCmd::ExternModuleName[MAX_PATH]={0,};
 CDeviceCmd* CDeviceCmd::getInstance()
 {
 	if(AQdeviceSingle==NULL)
@@ -96,9 +88,6 @@ firmwareupdatefunc(NULL)
 ,ReadyState(FWUpdateCmdEvent::None)
 ,nfcserial(NULL)
 ,nfcdelaydata(NULL)
-#ifdef _LOGFILE
-,AQSDKDebugFile(_T(""))
-#endif // _LOGFILE
 ,AQSDKLogFileName(_T(""))
 ,m_eventsec(NULL)
 ,m_serialsec(NULL)
@@ -179,25 +168,48 @@ void CDeviceCmd::Release(void)
 //|NFC 기능 생성 메니저
 //|
 //---------------------------------------------------------------
-AQErrorCode::Enum CDeviceCmd::initAQNFC(LPVOID lpThreadParameter)
+#ifdef _DATALICENSECHECK
+#define AQLICENSEMODULE _T("liccheck.dll")
+typedef int (*type_VerifyLicFile)(char* );
+type_VerifyLicFile mp_VerifyLicFile;
+#endif //_DATALICENSECHECK
+AQErrorCode::Enum CDeviceCmd::initAQNFC(LPVOID lpThreadParameter, LPTSTR lic)
 {
+	AQErrorCode::Enum ErrorCode = AQErrorCode::Any_E_Resp;
+#ifdef _DATALICENSECHECK
+	BOOL bLicenseOk = FALSE;
+	TCHAR AQLicensePath[MAX_PATH]={0,};
+	_tcscpy_s(AQLicensePath, MAX_PATH, ExternModuleName);
+	TCHAR* p = _tcsrchr(&AQLicensePath[0], '\\');
+	_tcscpy_s(p+1, _tcslen(AQLICENSEMODULE)+1, AQLICENSEMODULE);
+	HMODULE m_module = ::LoadLibrary(AQLicensePath);
+	if(m_module) 
+	{
+		mp_VerifyLicFile =(type_VerifyLicFile) ::GetProcAddress(m_module,_T("VerifyLicFile"));
+		int licensecheck = mp_VerifyLicFile(lic);
+		if(licensecheck == 0)
+		{
+			bLicenseOk=TRUE;
+		}
+	}
+	if(bLicenseOk==FALSE)
+	{
+		ErrorCode = AQErrorCode::Any_E_SamLicense;
+		return ErrorCode;
+	}
+#endif //_DATALICENSECHECK
 	if(OpenState==AQErrorCode::Any_Ok)
 	{
-#ifdef _STRINGLOG
-		ModeLogFunc("NFC Open State!!");
-#endif //_STRINGLOG
+		GAFileStream::DebugWriteFile("NFC Open State!!");
 		return OpenState;
 	}
-	TCHAR AQNFCParserModulePath[MAX_PATH];
-	GetModuleFileName(hDLLModule, &AQNFCParserModulePath[0], MAX_PATH);
+	TCHAR AQNFCParserModulePath[MAX_PATH]={0,};
+	_tcscpy_s(AQNFCParserModulePath, MAX_PATH, ExternModuleName);
 	TCHAR* point = _tcsrchr(&AQNFCParserModulePath[0], '\\');
 	_tcscpy_s(point+1, _tcslen(NFCAQFORMATTING)+1, NFCAQFORMATTING);
-	AQErrorCode::Enum ErrorCode = AQErrorCode::Any_E_Resp;
 	if(AQNDEFParser.initAQNFCParser((HWND)lpThreadParameter, AQNFCParserModulePath)==FALSE)
 	{
-#ifdef _STRINGLOG
-		EventLogFunc(_T("NFC Parser Load Error!!"));
-#endif //_STRINGLOG
+		GAFileStream::DebugWriteFile(_T("NFC Parser Load Error!!"));
 		return ErrorCode;
 	}
 	//시리얼포트 생성
@@ -241,31 +253,39 @@ AQErrorCode::Enum CDeviceCmd::initAQNFC(LPVOID lpThreadParameter)
 #ifdef _LOGFILE
 		//디버그 출력 스래드
 		DebugWriteThread.Create(DebugWriteProcess, (LPVOID)this);
-		GAFileStream::FolderMake(AQSDKDEBUGFOLDER);
+		memset(DebugFolderPath, 0, MAX_PATH);
+		_tcscpy_s(DebugFolderPath, MAX_PATH, ExternModuleName);
+		TCHAR* point = _tcsrchr(&DebugFolderPath[0], '\\');
+		_tcscpy_s(point+1, _tcslen(AQSDKDEBUGFOLDER)+1, AQSDKDEBUGFOLDER);
+		GAFileStream::FolderMake(DebugFolderPath);
 		DebugCriticalSectionInit();
 #endif //
+		TCHAR AQModulePath[MAX_PATH]={0,};
+		_tcscpy_s(AQModulePath, MAX_PATH, ExternModuleName);
+		CString strPVer;
+		CString ver;
+		GAFileStream::GetProductVersion(AQModulePath, ver);
+		strPVer.Format(_T("SDKVersion:%s"), ver);
+		EventLogFunc(strPVer);
 		for (int i = (int) valueString.size()-1; i >=0; i--)
 		{
-			if(valueString[i].Compare(_T("COM1"))!=0&&valueString[i].Compare(_T("COM2"))!=0)
+			//시리얼 통신
+			CString comport = valueString[i];
+			int erreur = nfcserial->connect(comport.GetBuffer(0), 115200, SERIAL_PARITY_NONE, 8, true);
+			if (!erreur)
 			{
-				//시리얼 통신
-				CString comport = valueString[i];
-				int erreur = nfcserial->connect(comport.GetBuffer(0), 115200, SERIAL_PARITY_NONE, 8, true);
-				if (!erreur)
+				// Serial Port 저장
+				ActiveComPort=valueString[i];
+				//NFC Open
+				ErrorCode=NFCOpen();
+				if(ErrorCode==AQErrorCode::Any_Ok)
 				{
-					// Serial Port 저장
-					ActiveComPort=valueString[i];
-					//NFC Open
-					ErrorCode=NFCOpen();
-					if(ErrorCode==AQErrorCode::Any_Ok)
-					{
-						break;
-					}
-					else if(PollingMode==AQPollingEventMode::PollingEventType_FirmwareUpdate)
-					{
-						ErrorCode = AQErrorCode::Any_E_FWUpdateReady;
-						break;
-					}
+					break;
+				}
+				else if(PollingMode==AQPollingEventMode::PollingEventType_FirmwareUpdate)
+				{
+					ErrorCode = AQErrorCode::Any_E_FWUpdateReady;
+					break;
 				}
 			}
 		}
@@ -1473,12 +1493,13 @@ AQErrorCode::Enum CDeviceCmd::PollingStop()
 	RecvFuncFlag=AQCmdKind::None;
 	//NFC Data 동기화 끝
 	CommandCriticalSectionUnlock(); 
-	PollingMode=AQPollingEventMode::PollingEventType_None;
+	//PollingMode=AQPollingEventMode::PollingEventType_None;
 	if(RespFuncFlag==AQCmdKind::PollingLoopStop)
 	{
 		RespFuncFlag=AQCmdKind::None;
 		if(RespErrorCode==AQErrorCode::Any_Ok)
 		{
+			PollingMode=AQPollingEventMode::PollingEventType_None;
 			//Led 설정
 			if(bLedSet == TRUE)
 			{
@@ -1673,6 +1694,32 @@ AQErrorCode::Enum CDeviceCmd::NfcApduCommand(byte* Apdudata, int len, byte* resp
 #endif
 	return AQErrorCode::Any_E_Resp;
 }
+//
+AQErrorCode::Enum CDeviceCmd::GetNfcApduCommand(byte* Apdudata, int len, byte* respdata, int& resplen)
+{
+	if(NfcApduCommand(Apdudata, len, respdata, resplen)==AQErrorCode::Any_Ok)
+	{
+		CString str9000 = CTypeChangHelp::byteToHexbyteValue(respdata, resplen);
+		CString str61 = str9000.Right(4);
+		if(str61.Left(2).Compare(_T("61"))==0)
+		{
+			byte sendData[MAX_COMMANDDATA];
+			int  sendDatalen=MAX_COMMANDDATA;
+			CString resp61Str =  _T("00C00000");
+			sendDatalen = CTypeChangHelp::ChangeHexCord(resp61Str+str9000.Right(2), sendData, sendDatalen);
+			if(NfcApduCommand(sendData, sendDatalen, respdata, resplen)==AQErrorCode::Any_Ok)
+			{
+				str9000 = CTypeChangHelp::byteToHexbyteValue(respdata, resplen);
+			}
+		}
+		ModeLogFunc(str9000);
+		if(str9000.Right(4).Compare(_T("9000"))==0)
+		{
+			return AQErrorCode::Any_Ok;
+		}
+	}
+	return AQErrorCode::Any_E_Resp;
+}
 // --------------------------------------------------------------
 // |
 // |
@@ -1817,54 +1864,82 @@ AQErrorCode::Enum CDeviceCmd::ISO7816CmdResp(byte* cmddata, int len, byte* respd
 #endif
 		return AQErrorCode::Any_E_FWUpdateReady;
 	}
-	if(bISO7816Open)
+	if(bISO7816Open==FALSE)
 	{
-		byte data[MAX_COMMANDDATA];
-		byte CommandData[MAX_COMMANDDATA];
-		int  CommandDatalen=MAX_COMMANDDATA;
+		ModeLogFunc("ISO7816 Not Open");
+		return AQErrorCode::Any_E_Resp;
+	}
 
-		int sendcmdlen = 1;
-		//fd
-		memcpy(&data[0], &Iso7816Opendata[1], sendcmdlen);
-		//cmddata n Apdu data
-		memcpy(&data[sendcmdlen], &cmddata[0], len);
-		sendcmdlen+=len;
+	byte data[MAX_COMMANDDATA];
+	byte CommandData[MAX_COMMANDDATA];
+	int  CommandDatalen=MAX_COMMANDDATA;
 
-		//Resp Data 초기화
-		memset(respdata, NULL, resplen);
-		resplen=0;
+	int sendcmdlen = 1;
+	//fd
+	memcpy(&data[0], &Iso7816Opendata[1], sendcmdlen);
+	//cmddata n Apdu data
+	memcpy(&data[sendcmdlen], &cmddata[0], len);
+	sendcmdlen+=len;
 
-		makeCommandData(AQStxE::stx_aqformat, AQCmdKind::Iso7816ApduCmdResp, data, sendcmdlen, &CommandData[0], CommandDatalen);
+	//Resp Data 초기화
+	memset(respdata, NULL, resplen);
+	resplen=0;
+
+	makeCommandData(AQStxE::stx_aqformat, AQCmdKind::Iso7816ApduCmdResp, data, sendcmdlen, &CommandData[0], CommandDatalen);
 #ifdef _STRINGLOG
-		CommandStringFunc("@CMDNAME>>ISO7816CmdResp");
+	CommandStringFunc("@CMDNAME>>ISO7816CmdResp");
 #endif //_STRINGLOG
 #ifdef _LOGFILE
-		CString strtime=_T("");
-		strtime.Format(_T("CMD>%02d:%02d:%02d>>"), oleTime.wMinute, oleTime.wSecond, oleTime.wMilliseconds/10);
-		CommandLogFunc(strtime, CommandData, CommandDatalen);
+	CString strtime=_T("");
+	strtime.Format(_T("CMD>%02d:%02d:%02d>>"), oleTime.wMinute, oleTime.wSecond, oleTime.wMilliseconds/10);
+	CommandLogFunc(strtime, CommandData, CommandDatalen);
 #endif
-		//NFC Data 동기화
-		CommandCriticalSectionLock(); 
-		nfcserial->sendData(CommandData, CommandDatalen);
-		//대기
-		RecvFuncFlag=AQCmdKind::Iso7816ApduCmdResp;
-		RespEvent.WaitForEvent(RESP7816CMD_WAITTIMEOUT);
-		RecvFuncFlag=AQCmdKind::None;
-		//NFC Data 동기화 끝
-		CommandCriticalSectionUnlock(); 
-		if(RespFuncFlag==AQCmdKind::Iso7816ApduCmdResp)
-		{
-			memcpy(&respdata[0], &RespData[0], Resplen);
-			resplen=Resplen;
-			RespFuncFlag=AQCmdKind::None;
-			return RespErrorCode;
-		}
+	//NFC Data 동기화
+	CommandCriticalSectionLock(); 
+	nfcserial->sendData(CommandData, CommandDatalen);
+	//대기
+	RecvFuncFlag=AQCmdKind::Iso7816ApduCmdResp;
+	RespEvent.WaitForEvent(RESP7816CMD_WAITTIMEOUT);
+	RecvFuncFlag=AQCmdKind::None;
+	//NFC Data 동기화 끝
+	CommandCriticalSectionUnlock(); 
+	if(RespFuncFlag==AQCmdKind::Iso7816ApduCmdResp)
+	{
+		memcpy(&respdata[0], &RespData[0], Resplen);
+		resplen=Resplen;
+		RespFuncFlag=AQCmdKind::None;
+		return RespErrorCode;
 	}
 #ifdef _LOGFILE
 	CString Errorstrtime=_T("");
 	Errorstrtime.Format(_T("ERROR! Response Wait Timeout::%02d:%02d:%02d>>"), oleTime.wMinute, oleTime.wSecond, oleTime.wMilliseconds/10);
 	AQErrorCodeLogFunc(Errorstrtime);
 #endif
+	return AQErrorCode::Any_E_Resp;
+}
+//
+AQErrorCode::Enum CDeviceCmd::GetISO7816CmdResp(byte* cmddata, int len, byte* respdata, int& resplen)
+{
+	if(ISO7816CmdResp(cmddata, len, respdata, resplen)==AQErrorCode::Any_Ok)
+	{
+		CString str9000 = CTypeChangHelp::byteToHexbyteValue(respdata, resplen);
+		CString str61 = str9000.Right(4);
+		if(str61.Left(2).Compare(_T("61"))==0)
+		{
+			byte sendData[MAX_COMMANDDATA];
+			int  sendDatalen=MAX_COMMANDDATA;
+			CString resp61Str =  _T("00C00000");
+			sendDatalen = CTypeChangHelp::ChangeHexCord(resp61Str+str9000.Right(2), sendData, sendDatalen);
+			if(NfcApduCommand(sendData, sendDatalen, respdata, resplen)==AQErrorCode::Any_Ok)
+			{
+				str9000 = CTypeChangHelp::byteToHexbyteValue(respdata, resplen);
+			}
+		}
+		if(str9000.Right(4).Compare(_T("9000"))==0)
+		{
+			return AQErrorCode::Any_Ok;
+		}
+	}
 	return AQErrorCode::Any_E_Resp;
 }
 //--------------------------------------------------------------
@@ -3194,6 +3269,11 @@ size_t CDeviceCmd::GetFindRegKeyEnumValue(HKEY hRKey, TCHAR *pRegName, vector<CS
 			Result=RegEnumValue(key,i,lpValue,&Size,NULL,NULL,NULL,NULL);
 			if (Result==ERROR_SUCCESS)
 			{
+				TCHAR *tmp = _tcsstr(lpValue,_T("Silabser"));
+				if( tmp == NULL)
+				{
+					continue;
+				}
 				Size=MAX_REGDATABIG;
 				Data = new BYTE[Size+1];
 				ZeroMemory(Data, (Size+1)*sizeof(BYTE));
@@ -3683,7 +3763,7 @@ AQErrorCode::Enum CDeviceCmd::AQNfcDelayNfcOpen(GENERALEVENTFUNC_ROUTINE _genfun
 //|NFC 기능 생성 메니저
 //|
 //---------------------------------------------------------------
-AQErrorCode::Enum CDeviceCmd::initDelayAQNFC(LPVOID lpThreadParameter, GENERALEVENTFUNC_ROUTINE _genfunc, int delay)
+AQErrorCode::Enum CDeviceCmd::initDelayAQNFC(LPVOID lpThreadParameter, LPTSTR lic, GENERALEVENTFUNC_ROUTINE _genfunc, int delay)
 {
 	if(nfcdelaydata==NULL)
 	{
@@ -3864,7 +3944,7 @@ void CDeviceCmd::NfcDelayLoop()
 			}break;
 		case NfcDelayCode::nfcdelaycode_initnfcopen:
 			{
-				AQErrorCode::Enum error =	initAQNFC(nfcdelaydata->lpEventTaget);
+				AQErrorCode::Enum error =	initAQNFC(nfcdelaydata->lpEventTaget, _T("lic.dat"));
 				if(nfcdelaydata->genfunc)
 				{
 					byte buff[MAX_COMMANDDATA]={0,};
@@ -3895,35 +3975,22 @@ void CDeviceCmd::NfcDelayLoop()
 				vecFileStreamString logfile;
 				GAFileStream::DirectoryFileFind(nfcdelaydata->data, logfile);
 				CString ZipName;
+				HZIP hz;
 				ZipName.Format(_T("%s\\SDKLog(%d%02d%02d).zip"),ZIPROOT, oleTime.wYear, oleTime.wMonth, oleTime.wDay);
-				BOOL bFileDelete=FALSE;
-				if(oleTime.wHour==0 && oleTime.wMinute==0)
+				if(GAFileStream::FileExist(ZipName)==FALSE)
 				{
-					bFileDelete=TRUE;
+					hz = CreateZip(ZipName,0);
 				}
-				HZIP hz = CreateZip(ZipName,0);
 				for (int i=0; i<(int)logfile.size(); i++)
 				{
 					CString filename = logfile[i].Right(logfile[i].GetLength() - (logfile[i].ReverseFind(_T('\\'))+1));
 					if(filename.Compare(AQSDKLogFileName.Right(filename.GetLength())))
 					{
 						ZipAdd(hz, filename, logfile[i]);
-						if(bFileDelete)
-						{
-							GAFileStream::FileDelete(logfile[i]);
-						}
+						GAFileStream::FileDelete(logfile[i]);
 					}
 				}
 				CloseZip(hz);
-				if(bFileDelete)
-				{
-					CString ZipMoveName;
-					ZipMoveName.Format(_T("%s\\SDKLog(%d%02d%02d%02d%02d%02d).zip"),ZIPROOT, oleTime.wYear, oleTime.wMonth, oleTime.wDay,
-					oleTime.wHour, oleTime.wMinute, oleTime.wSecond);
-					GAFileStream::FileMove(ZipName, ZipMoveName);
-					//23시에 만들어진 zip 파일 삭제
-					GAFileStream::FileDelete(ZipNamebackup);
-				}
 				if(nfcdelaydata->genfunc)
 				{
 					nfcdelaydata->genfunc(lpEventTaget, GeneralEventKind::LogZipMakeMsg, NULL, 0);
@@ -4468,9 +4535,9 @@ DWORD WINAPI CDeviceCmd::DebugWriteProcess(LPVOID lpArg)
 void CDeviceCmd::DebugTextWrite()
 {
 	//없으면 폴더 생성
-	GAFileStream::FolderMake(AQSDKDEBUGFOLDER);
+	//GAFileStream::FolderMake(AQSDKDEBUGFOLDER);
 	AQSDKLogFileName=_T("");
-	AQSDKLogFileName.Format(_T("%s/AQSDKDebug-%02d-%02d-%02d.log"),AQSDKDEBUGFOLDER,oleTime.wMonth, oleTime.wDay, oleTime.wHour);
+	AQSDKLogFileName.Format(_T("%s/AQSDKDebug-%02d-%02d-%02d.log"),DebugFolderPath,oleTime.wMonth, oleTime.wDay, oleTime.wHour);
 	TCHAR fullpath[MAX_PATH];
 	memset(&fullpath[0], 0, MAX_PATH);
 	_stprintf_s(fullpath,MAX_PATH ,_T("%s"), AQSDKLogFileName);
@@ -4493,27 +4560,12 @@ void CDeviceCmd::DebugTextWrite()
 			DebugCriticalSectionUnlock(); 
 			char buf[MAX_COMMANDDATA];
 			memset(&buf[0], 0, MAX_COMMANDDATA);
-			_stprintf_s(buf,MAX_COMMANDDATA ,_T("%s%s\r\n"), de.inout, CTypeChangHelp::byteToHexbyteValue(de.data, de.datalen));
+			_stprintf_s(buf,MAX_COMMANDDATA ,_T("%s%s\r\n"), de.inout, CTypeChangHelp::byteToHexbyteValuespace(de.data, de.datalen));
 			size_t dwFileSize = strlen(buf);
 			WriteFile(hFile, buf, dwFileSize,&dwWritten,NULL);
 			de.deletedata();
 		}
 		CloseHandle(hFile);
-	}
-	if(AQSDKLogFileName.Compare(AQSDKDebugFile))
-	{
-		if(AQSDKDebugFile.Compare(_T("")))
-		{
-			if(AQNfcDelayLogZip(AQSDKDEBUGFOLDER, MAX_PATH, 0, 100)==AQErrorCode::Any_Ok)
-			{
-#ifdef _LOGFILE
-				CString strtime=_T("");
-				strtime.Format(_T("@ZipCreate>>%02d:%02d:%02d"), oleTime.wMinute, oleTime.wSecond, oleTime.wMilliseconds/10);
-				EventLogFunc(strtime);
-#endif
-			}
-		}
-		AQSDKDebugFile=AQSDKLogFileName;
 	}
 }
 //--------------------------------------------------------------

@@ -53,8 +53,8 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 2013,614,11,5
- PRODUCTVERSION 2013,614,11,5
+ FILEVERSION 1,0,3,74
+ PRODUCTVERSION 1,0,3,74
  FILEFLAGSMASK 0x17L
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -71,12 +71,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "AQ Corporation"
             VALUE "FileDescription", "AQdevice SDK"
-            VALUE "FileVersion", "2013, 614, 11, 5"
+            VALUE "FileVersion", "1, 0, 3, 74"
             VALUE "InternalName", "AQdevice"
-            VALUE "LegalCopyright", "Copyright (C) 2013 hyunmu Lee"
-            VALUE "OriginalFilename", "AQdevice.dll"
+            VALUE "LegalCopyright", "Copyright ¨Ï by 2013 AQ Corporation. All rights reserved."
+            VALUE "OriginalFilename", "AQdeviceDll.dll"
             VALUE "ProductName", "AQdevice SDK"
-            VALUE "ProductVersion", "2013, 614, 11, 5"
+            VALUE "ProductVersion", "1, 0, 3, 74"
         END
     END
     BLOCK "VarFileInfo"

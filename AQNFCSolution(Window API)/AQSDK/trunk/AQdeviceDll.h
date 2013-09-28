@@ -33,6 +33,8 @@ extern "C" __declspec(dllimport) AQErrorCode::Enum  _stdcall AQDeviceVersion();
 extern "C" __declspec(dllimport) AQErrorCode::Enum  _stdcall GetFirmwareVersion();
 //Apdu cmdresp
 extern "C" __declspec(dllimport) AQErrorCode::Enum  _stdcall NfcApduCommand(byte* Apdudata, int len, byte* respdata, int& resplen);
+//Apdu cmdresp
+extern "C" __declspec(dllimport) AQErrorCode::Enum  _stdcall GetNfcApduCommand(byte* Apdudata, int len, byte* respdata, int& resplen);
 //Ndef data Write
 extern "C" __declspec(dllimport) AQErrorCode::Enum  _stdcall NDEFDataWrite(byte* Ndefdata, int len);
 //Ndef data Read
@@ -46,7 +48,9 @@ extern "C" __declspec(dllimport) AQErrorCode::Enum  _stdcall ISO7816Open(byte sa
 //
 extern "C" __declspec(dllimport) AQErrorCode::Enum  _stdcall ISO7816Close();
 //
-extern "C" __declspec(dllimport) AQErrorCode::Enum  _stdcall ISO7816CmdResp(byte* cmddata, int len, byte* respdata, int& resplen);
+extern "C" __declspec(dllimport) AQErrorCode::Enum  _stdcall ISO7816CmdResp(byte* cmddata, int len, byte* respdata, int& resplen)
+//
+extern "C" __declspec(dllimport) AQErrorCode::Enum  _stdcall GetISO7816CmdResp(byte* cmddata, int len, byte* respdata, int& resplen);
 //P2p 구현 함수
 //
 extern "C" __declspec(dllimport) AQErrorCode::Enum  _stdcall NFCIp1Send(byte mi, byte* _data, int len);

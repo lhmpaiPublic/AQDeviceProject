@@ -67,7 +67,9 @@ public:
 	//
 	static CString byteToHexbyteValue(byte* data, int len);
 	//
-	static int  ChangeHexCord(CString data, BYTE* hex, int maxlen);
+	static CString byteToHexbyteValueSpace(byte* data, int len);
+	//
+	static int  ChangeHexCord(CString data, BYTE* hex, int& maxlen);
 
 	//string Long64로
 	static BOOL  stringtolong64(CString strdata, LONG64& long64data);
@@ -83,6 +85,9 @@ public:
 	//
 	static char* WCharToChar(const wchar_t* pwstrSrc);
 
+	//
+	static CString decode_utf8(LPCSTR utf8str);
+
 	//코드 변환
 	//UTF-8 -> WCHAR
 	static void UTF8TOWCS(TCHAR *pDest, BYTE *pByte, int nByteSize);
@@ -96,5 +101,14 @@ public:
 	static LPWSTR UTF8ToUnicode(LPWSTR szUtf8);
 	//확장자 바꾸기
 	CString   ChangeExt(CString sPathName, CString sNewExt, char find);
+
+	//integer 리틀엔디안 빅엔디안 변경 byte type으로
+	static void integerEndianChangebyte(int _value, byte* _data);
+	//byte type 리틀엔디안 빅엔디안 변경 integer type으로
+	static void byteEndianChangeinteger(byte* _data, int& _value);
+	//short 리틀엔디안 빅엔디안 변경 byte type으로
+	static void shortEndianChangebyte(int _value, byte* _data);
+	//byte type 리틀엔디안 빅엔디안 변경 short type으로
+	static void byteEndianChangeshort(byte* _data, int& _value);
 };
 #endif// __STRINGSTATIC_H__
