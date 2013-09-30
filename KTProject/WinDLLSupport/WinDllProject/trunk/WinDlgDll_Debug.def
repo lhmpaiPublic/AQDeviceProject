@@ -1,0 +1,22 @@
+; WinDlgDll.def : Declares the module parameters for the DLL.
+
+LIBRARY      "WinDlgDll_Debug"
+DESCRIPTION  'WinDlgDll Windows Dynamic Link Library'
+
+EXPORTS
+    ; Explicit exports can go here
+	
+	initAQModule			@1
+	AQModuleDestroy			@2
+	CallWebPage				@3
+	GetDllMainhWnd			@4
+	WindowCondition			@5
+	DllWindowPos			@6
+	NFCTagWrite				@7
+	NFCTagRead				@8
+	PollingStop				@9
+	GetAQSerial				@10
+	FirmwareUpdate			@11
+	GetFirmwareVersion		@12
+	
+	TrafficCardService		@31
