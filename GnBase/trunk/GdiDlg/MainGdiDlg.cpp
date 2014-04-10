@@ -148,6 +148,12 @@ void CMainGdiDlg::initDlg(HWND _hWnd)
 	//Update ½º·¡µå
 	UpdateThread.Create(UpdateProcess, (LPVOID)this);
 
+	CString str;
+	str.AllocSysString();
+	char ch;
+	wchar_t
+		char;
+
 // 	WPARAM wparam = MAKEWPARAM(IDOK,IDOK);
 // 	PostMessage(_hWnd, WM_COMMAND, wparam, 0);
 }
